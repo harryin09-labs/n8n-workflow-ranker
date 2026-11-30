@@ -1,4 +1,14 @@
+<div align="center">
+
 # n8n Workflow Intelligence & Ranking System
+
+**Workflow discovery · Evidence-based ranking**
+
+[![Harpreet Singh Lab](https://img.shields.io/badge/Harpreet%20Singh%20Lab-0D1117?style=flat-square&logo=github&logoColor=white)](https://github.com/harryin09-labs) ![Focus](https://img.shields.io/badge/Focus-Automation-0969DA?style=flat-square)
+
+</div>
+
+---
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python" alt="Python 3.11+">
