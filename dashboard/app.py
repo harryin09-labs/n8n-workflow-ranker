@@ -16,6 +16,7 @@ import pandas as pd
 import json
 from database.db import fetch_all, fetch_one, init_db
 from dashboard.analytics import catalog_snapshot, category_chart, score_chart
+from dashboard.explorer import RANKINGS, SORTS, explorer_page, leaderboard_page, export_rows
 from agents.recommendation import RecommendationEngine
 from agents.ranking import RankingAgent
 
@@ -152,7 +153,7 @@ if section == "Daily-Life Automations":
                overall_score, rating_label, complexity, cost_class, confidence_score, views
         FROM workflows
         WHERE status = 'active'
-        ORDER BY daily_life_practicality_score DESC, overall_score DESC
+        ORDER BY daily_life_practicality_score DESC, overall_score DESC, workflow_id ASC
         LIMIT ? OFFSET ?
         """,
         (dl_page_size, dl_offset)
@@ -179,7 +180,7 @@ if section == "Hidden Gems":
     gem_count = fetch_one("SELECT COUNT(*) as cnt FROM workflows WHERE hidden_gem_score >= 7.0 AND status = 'active'")["cnt"]
     st.info(f"**{gem_count} Hidden Gems** identified across the catalog, picked by a combined score of quality vs. view count.")
     
-    gem_pages = fetch_one("SELECT CEIL(COUNT(*)/25.0) as total FROM workflows WHERE hidden_gem_score >= 7.0 AND status = 'active'")["total"] or 1
+    gem_pages = max(1, (gem_count + 24) // 25)
     gem_page = st.number_input("Page", 1, int(max(gem_pages, 1)), 1, key="gem_page")
     gem_offset = (gem_page - 1) * 25
     
@@ -190,7 +191,7 @@ if section == "Hidden Gems":
                cost_class, complexity, rating_label
         FROM workflows
         WHERE hidden_gem_score >= 7.0 AND status = 'active'
-        ORDER BY hidden_gem_score DESC, views ASC
+        ORDER BY hidden_gem_score DESC, views ASC, workflow_id ASC
         LIMIT 25 OFFSET ?
     """, (gem_offset,))
     
@@ -208,131 +209,72 @@ if section == "Hidden Gems":
     else:
         st.info("No hidden gems found on this page.")
 
-# TAB 2 (cont): LEADERBOARDS & RANKINGS
+# Shared paginated table and export controls.
+def render_page(loader, prefix, signature, size):
+    state_key = prefix + "_current"
+    signature_key = prefix + "_signature"
+    if st.session_state.get(signature_key) != signature:
+        st.session_state[state_key] = 1
+        st.session_state[signature_key] = signature
+    total, page, pages, rows = loader(st.session_state.get(state_key, 1))
+    st.session_state[state_key] = page
+    left, center, right = st.columns(3)
+    if left.button("Previous", key=prefix+"_prev", disabled=page <= 1):
+        st.session_state[state_key] = page - 1
+        st.rerun()
+    center.caption(f"Page {page} of {pages} · {total:,} records")
+    if right.button("Next", key=prefix+"_next", disabled=page >= pages):
+        st.session_state[state_key] = page + 1
+        st.rerun()
+    if rows:
+        st.caption(f"Showing {(page-1)*size+1:,}–{(page-1)*size+len(rows):,} of {total:,}")
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        a, b = st.columns(2)
+        a.download_button("Download page CSV", export_rows(rows, "csv"),
+                          file_name=prefix+".csv", mime="text/csv", key=prefix+"_csv")
+        b.download_button("Download page JSON", export_rows(rows, "json"),
+                          file_name=prefix+".json", mime="application/json", key=prefix+"_json")
+        st.caption("Exports contain the current page only. CSV text is formula-neutralized; JSON preserves original values.")
+    return total
+
+
+# Leaderboards and rankings
 if section == "Leaderboards & Rankings":
-    st.subheader("Curated Leaderboards & Multi-Category Rankings")
-    
-    rankings_available = [
-        ("top_overall", "🏆 Top Overall Workflows"),
-        ("top_daily_life", "🌟 Most Practical for Daily Life"),
-        ("most_practical", "⚡ Most Practical Overall"),
-        ("best_quick_wins", "🌱 Best Quick Wins (Beginner + High Value)"),
-        ("hidden_gems", "💎 Hidden Gems (High Quality, Low Views)"),
-        ("best_roi_value", "📈 Best ROI / Value Score"),
-        ("top_ai_agents", "🤖 Top AI Agents"),
-        ("top_rag", "📚 Top RAG & Vector Knowledge"),
-        ("top_completely_free", "💚 Top 100% Free (Zero API Cost)"),
-        ("top_mostly_free", "🌿 Top Mostly Free"),
-        ("top_self_hosted", "🏠 Top Self-Hostable"),
-        ("top_privacy_friendly", "🛡️ Top Privacy-Friendly"),
-        ("top_business_automation", "💼 Top Business Automation"),
-        ("top_sales", "🤝 Top Sales & CRM"),
-        ("top_marketing", "📢 Top Marketing & Social"),
-        ("top_customer_support", "🎧 Top Customer Support"),
-        ("top_document_automation", "📄 Top Document Automation"),
-        ("top_appointment_booking", "📅 Top Appointment Booking"),
-        ("top_developer_workflows", "💻 Top Developer Workflows"),
-        ("top_gmail", "✉️ Top Gmail Workflows"),
-        ("top_google_sheets", "📊 Top Google Sheets Workflows"),
-        ("top_google_drive", "📁 Top Google Drive Workflows"),
-        ("top_telegram", "💬 Top Telegram Workflows"),
-        ("top_slack", "🗣️ Top Slack Workflows"),
-        ("top_postgres", "🐘 Top PostgreSQL Workflows"),
-        ("best_security", "🔒 Top Security Rated"),
-        ("best_documentation", "📖 Best Documentation"),
-    ]
+    st.subheader("Curated leaderboards")
+    st.caption("27 ranking categories · Cached ranks and category-specific scores, not execution benchmarks.")
+    selected_list = st.selectbox("Select Ranking Leaderboard:",
+                                 options=list(dict(RANKINGS)), format_func=dict(RANKINGS).get)
+    size = st.selectbox("Results per page", [10, 20, 50, 100], index=1, key="rank_size")
+    if not render_page(lambda page: leaderboard_page(selected_list, page, size),
+                       "rank", (selected_list, size), size):
+        st.info("No cached rankings for this category. Select another leaderboard or generate rankings from an analyzed catalog.")
 
-    selected_list = st.selectbox(
-        "Select Ranking Leaderboard:",
-        options=[r[0] for r in rankings_available],
-        format_func=lambda x: next((r[1] for r in rankings_available if r[0] == x), x)
-    )
 
-    leaderboard_data = ranking_agent.get_ranking_list(selected_list, limit=20)
-    
-    if leaderboard_data:
-        display_data = []
-        for row in leaderboard_data:
-            display_data.append({
-                "Rank": f"#{row['rank_position']}",
-                "Score": f"{row['score_value']:.2f} ⭐",
-                "Daily-Life Score": f"{row.get('daily_life_practicality_score') or 0.0:.1f} / 10",
-                "Frequency": row.get("daily_life_use_frequency") or "Weekly",
-                "Title": row["title"],
-                "Problem It Solves": row.get("problem_it_solves") or "N/A",
-                "Complexity": row["complexity"],
-                "Cost": row["cost_class"],
-                "Confidence": f"{row['confidence_score']:.0f}%",
-                "URL": row["canonical_url"],
-            })
-        st.dataframe(pd.DataFrame(display_data), use_container_width=True, hide_index=True)
-    else:
-        st.info("No rankings cached for this category yet. Run ranking agent to populate.")
-
-# TAB 4: WORKFLOW EXPLORER
+# Workflow explorer
 if section == "Workflow Explorer":
-    st.subheader("Filter, Search, and Explore Workflows")
-    
-    f1, f2 = st.columns(2)
-    f3, f4 = st.columns(2)
-    f5 = st.container()
-    with f1:
-        min_s = st.slider("Min Overall Score", 0.0, 10.0, 0.0, 0.1)
-    with f2:
-        min_daily = st.slider("Min Daily-Life Score", 0.0, 10.0, 0.0, 0.1)
-    with f3:
-        comp_filter = st.selectbox("Complexity", ["ALL", "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"])
-    with f4:
-        cost_filter = st.selectbox("Cost Class", ["ALL", "FREE", "MOSTLY_FREE", "LOW_COST", "PAID", "EXPENSIVE"])
-    with f5:
-        search_kw = st.text_input("Search Keyword / Integration", "")
-
-    query = "SELECT * FROM workflows WHERE overall_score >= ? AND daily_life_practicality_score >= ?"
-    params = [min_s, min_daily]
-
-    if comp_filter != "ALL":
-        query += " AND complexity = ?"
-        params.append(comp_filter)
-    if cost_filter != "ALL":
-        query += " AND cost_class = ?"
-        params.append(cost_filter)
-    if search_kw.strip():
-        query += " AND (title LIKE ? OR description LIKE ? OR problem_it_solves LIKE ?)"
-        params.extend([f"%{search_kw}%", f"%{search_kw}%", f"%{search_kw}%"])
-
-    # Database-backed pagination
-    count_query = query.replace("SELECT *", "SELECT COUNT(*) as total")
-    total_count = fetch_one(count_query, tuple(params))["total"]
-    
-    page_size = st.slider("Results per page", 10, 100, 25, key="page_size")
-    total_pages = max(1, (total_count + page_size - 1) // page_size)
-    page = st.number_input("Page", 1, total_pages, 1, key="page_num")
-    
-    offset = (page - 1) * page_size
-    query += f" ORDER BY overall_score DESC LIMIT ? OFFSET ?"
-    results = fetch_all(query, tuple(params + [page_size, offset]))
-
-    st.write(f"Found **{total_count:,}** workflows matching filters (Page {page}/{total_pages}):")
-    if results:
-        table_rows = []
-        for r in results:
-            table_rows.append({
-                "ID": r["workflow_id"],
-                "Title": r["title"],
-                "Problem It Solves": r.get("problem_it_solves") or "N/A",
-                "Overall Score": f"{r['overall_score']:.2f}",
-                "Daily-Life Score": f"{r.get('daily_life_practicality_score') or 0.0:.1f}",
-                "Frequency": r.get("daily_life_use_frequency") or "Weekly",
-                "Rating": r["rating_label"],
-                "Complexity": r["complexity"],
-                "Cost": r["cost_class"],
-                "Security": f"{r['security_score']:.1f}",
-                "Value": f"{r['value_score']:.1f}",
-                "Views": f"{r['views']:,}",
-            })
-        st.dataframe(pd.DataFrame(table_rows), use_container_width=True, hide_index=True)
-    else:
-        st.info("No workflows found matching the specified criteria.")
+    st.subheader("Explore workflows")
+    st.caption("Search titles, descriptions, problems and recorded integration names. Filters combine with AND.")
+    search_kw = st.text_input("Search Keyword / Integration", "")
+    integration = st.text_input("Integration filter", "", help="Match a recorded integration name.")
+    a, b = st.columns(2)
+    comp = a.selectbox("Complexity", ["ALL", "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"])
+    cost = b.selectbox("Cost Class", ["ALL", "FREE", "MOSTLY_FREE", "LOW_COST", "PAID", "EXPENSIVE", "UNKNOWN"])
+    with st.expander("Advanced filters", expanded=False):
+        a, b = st.columns(2)
+        min_s = a.slider("Min Overall Score", 0.0, 10.0, 0.0, 0.1)
+        min_daily = b.slider("Min Daily-Life Score", 0.0, 10.0, 0.0, 0.1)
+        a, b = st.columns(2)
+        risk = a.selectbox("Static security risk", ["ALL", "LOW", "MEDIUM", "HIGH", "CRITICAL"])
+        status = b.selectbox("Record status", ["ALL", "active", "possibly_removed", "removed"])
+        ai = st.checkbox("AI-scored only")
+    a, b = st.columns(2)
+    sort = a.selectbox("Sort by", list(SORTS))
+    size = b.selectbox("Results per page", [10, 25, 50, 100], index=1, key="explorer_size")
+    filters = dict(keyword=search_kw, integration=integration, complexity=comp, cost=cost,
+                   risk=risk, status=status, ai_only=ai, min_score=min_s, min_daily=min_daily, sort=sort)
+    if not render_page(lambda page: explorer_page(**filters, page=page, size=size),
+                       "explorer", (tuple(filters.items()), size), size):
+        st.info("No workflows match these filters. Clear search terms, relax filters or seed the offline demo if the catalog is empty.")
 
 # TAB 5: WORKFLOW DETAIL VIEW
 if section == "Workflow Detail Audit":

@@ -7,3 +7,7 @@ Acceptance: offline AppTest visits all eight sections, checks overview counts, e
 ## Phase 4C — Analytics
 
 Overview uses a consistent SQLite read snapshot, nine native metric cards, ID-matched discovery coverage and last stored check. Counts include all statuses; active records are separately shown. AI-scored means non-null AI score, FREE is an estimated cost class. Five category breakdowns preserve unknown labels; the histogram includes scores 0 and 10, excludes out-of-range values and warns about exclusions. Altair charts use Streamlit theme, tooltips and interactive scales; actual browser interactions and responsive behavior remain unverified. Empty and discovery-only catalogs show actionable guidance. No schema or engine changes.
+
+## Phase 4D — Explorer and rankings
+
+Parameterized literal substring search includes integration records via EXISTS; advanced filters combine with AND. Six allowlisted sorts use deterministic ID tie-breaking. Count and page rows share a read transaction. Page state resets on filter/category changes and clamps to available pages. All 27 cached ranking categories preserved. CSV/JSON downloads are current-page only; CSV protects formula-like strings and JSON preserves values. No full-catalog export, no engine/schema changes. Browser download and responsive QA remain pending.
