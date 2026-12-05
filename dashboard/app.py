@@ -15,6 +15,7 @@ import streamlit as st
 import pandas as pd
 import json
 from database.db import fetch_all, fetch_one, init_db
+from dashboard.analytics import catalog_snapshot, category_chart, score_chart
 from agents.recommendation import RecommendationEngine
 from agents.ranking import RankingAgent
 
@@ -65,62 +66,71 @@ st.caption("HSL · Discover, analyze, score and rank")
 # TAB 1: OVERVIEW & ANALYTICS
 if section == "Overview & Metrics":
     st.subheader("System Health & Catalog Metrics")
-    
-    total_disc = fetch_one("SELECT COUNT(*) as count FROM discovery_records")["count"]
-    total_analyzed = fetch_one("SELECT COUNT(*) as count FROM workflows")["count"]
-    avg_score = fetch_one("SELECT AVG(overall_score) as avg_score FROM workflows")["avg_score"] or 0.0
-    avg_daily_life = fetch_one("SELECT AVG(daily_life_practicality_score) as avg_score FROM workflows")["avg_score"] or 0.0
-    total_ai = fetch_one("SELECT COUNT(*) as count FROM workflows WHERE ai_score IS NOT NULL")["count"]
-    total_free = fetch_one("SELECT COUNT(*) as count FROM workflows WHERE cost_class = 'FREE'")["count"]
-    total_gems = fetch_one("SELECT COUNT(*) as count FROM workflows WHERE hidden_gem_score >= 7.0")["count"]
+    st.caption("All stored workflow statuses · Static analysis, not execution results")
+    summary, distributions, scores = catalog_snapshot()
 
-    col1, col2, col3 = st.columns(3)
-    col4, col5, col6 = st.columns(3)
-    col7, _, _ = st.columns(3)
-    col1.metric("Discovered", f"{total_disc:,}")
-    col2.metric("Analyzed", f"{total_analyzed:,}")
-    col3.metric("Avg Overall Score", f"{avg_score:.2f} / 10")
-    col4.metric("Avg Daily-Life Score", f"{avg_daily_life:.2f} / 10")
-    col5.metric("AI Workflows", f"{total_ai:,}")
-    col6.metric("100% Free", f"{total_free:,}")
-    col7.metric("Hidden Gems", f"{total_gems:,}")
+    def score_text(value):
+        return "—" if value is None else f"{value:.2f} / 10"
 
-    st.markdown("---")
-    
-    c1, c2 = st.columns(2)
-    c3, c4 = st.columns(2)
-    
-    with c1:
-        st.write("##### Daily-Life Practicality Distribution")
-        daily_df = pd.DataFrame(fetch_all("SELECT daily_life_practicality_label as Label, COUNT(*) as Count FROM workflows GROUP BY daily_life_practicality_label"))
-        if not daily_df.empty:
-            st.bar_chart(daily_df.set_index("Label"))
+    def metric_card(column, label, value, help_text):
+        with column:
+            with st.container(border=True):
+                st.metric(label, value, help=help_text)
+
+    cols = st.columns(3)
+    metric_card(cols[0], "Discovered", f"{summary['discovered']:,}",
+                "Unique records in discovery_records.")
+    metric_card(cols[1], "Analyzed", f"{summary['analyzed']:,}",
+                "Stored workflow records, including non-active statuses.")
+    metric_card(cols[2], "Avg Overall Score", score_text(summary["avg_score"]),
+                "Mean stored overall score; no score when the catalog is empty.")
+    cols = st.columns(3)
+    metric_card(cols[0], "Avg Daily-Life Score", score_text(summary["avg_daily"]),
+                "Mean stored daily-life practicality score.")
+    metric_card(cols[1], "AI-scored workflows", f"{summary['ai_scored']:,}",
+                "Records with a non-null AI score; not a count of model requests.")
+    metric_card(cols[2], "Estimated free", f"{summary['free']:,}",
+                "Cost class FREE; hosting and external costs may still apply.")
+    cols = st.columns(3)
+    metric_card(cols[0], "Hidden Gems", f"{summary['gems']:,}",
+                "Hidden-gem score at least 7 out of 10.")
+    metric_card(cols[1], "Active records", f"{summary['active']:,}",
+                "Stored workflow status is active.")
+    coverage = summary["coverage"]
+    metric_card(cols[2], "Discovery coverage",
+                "—" if coverage is None else f"{coverage:.1%}",
+                "Discovered workflow IDs with a matching stored workflow record.")
+
+    if coverage is not None:
+        st.progress(coverage, text=f"{summary['matched']:,} of {summary['discovered']:,} discovered records analyzed")
+    st.caption("Last recorded workflow check: " + (summary["last_checked"] or "Not available"))
+    st.divider()
+
+    if not summary["analyzed"]:
+        if summary["discovered"]:
+            st.info("Discovery records exist, but no analyzed workflows are available. Run the authorized analysis pipeline.")
         else:
-            st.info("No workflow data yet.")
-
-    with c2:
-        st.write("##### Complexity Distribution")
-        comp_df = pd.DataFrame(fetch_all("SELECT complexity as Level, COUNT(*) as Count FROM workflows GROUP BY complexity"))
-        if not comp_df.empty:
-            st.bar_chart(comp_df.set_index("Level"))
+            st.info("Your catalog is empty. Start with the offline synthetic demo or an authorized discovery run. See README Quick demo for setup.")
+    else:
+        st.subheader("Overall score distribution")
+        if summary["valid_scores"]:
+            st.altair_chart(score_chart(scores), use_container_width=True, theme="streamlit")
+            st.caption("One-point bands: lower bound included, upper bound excluded except 10. Hover for counts; use chart zoom/pan. Double-click to reset.")
         else:
-            st.info("No workflow data yet.")
-
-    with c3:
-        st.write("##### Cost Classification")
-        cost_df = pd.DataFrame(fetch_all("SELECT cost_class as Cost, COUNT(*) as Count FROM workflows GROUP BY cost_class"))
-        if not cost_df.empty:
-            st.bar_chart(cost_df.set_index("Cost"))
-        else:
-            st.info("No workflow data yet.")
-
-    with c4:
-        st.write("##### Rating Labels Breakdown")
-        rat_df = pd.DataFrame(fetch_all("SELECT rating_label as Rating, COUNT(*) as Count FROM workflows GROUP BY rating_label"))
-        if not rat_df.empty:
-            st.bar_chart(rat_df.set_index("Rating"))
-        else:
-            st.info("No workflow data yet.")
+            st.info("No valid overall scores in the 0–10 range.")
+        if summary["valid_scores"] != summary["analyzed"]:
+            st.warning("Some stored scores are outside the valid 0–10 range and are excluded from the histogram.")
+        st.subheader("Catalog breakdown")
+        items = list(distributions.items())
+        for index in range(0, len(items), 2):
+            columns = st.columns(2)
+            for column, (label, frame) in zip(columns, items[index:index + 2]):
+                with column:
+                    with st.container(border=True):
+                        st.markdown("**" + label + "**")
+                        st.altair_chart(category_chart(frame, label),
+                                        use_container_width=True, theme="streamlit")
+        st.caption("Cost, security and practicality categories are heuristic indicators. Unknown labels are retained rather than dropped.")
 
 # TAB 2: DAILY-LIFE AUTOMATIONS
 if section == "Daily-Life Automations":
