@@ -8,7 +8,9 @@
 
 # n8n Workflow Intelligence & Ranking System
 
-**Workflow discovery · Evidence-based ranking**
+**Stop searching. Start automating.**
+
+Workflow discovery · Evidence-based ranking
 
 [![Harpreet Singh Lab](https://img.shields.io/badge/Harpreet%20Singh%20Lab-0D1117?style=flat-square&logo=github&logoColor=white)](https://github.com/harryin09-labs) ![Focus](https://img.shields.io/badge/Focus-Automation-0969DA?style=flat-square)
 
@@ -17,11 +19,11 @@
 ---
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python" alt="Python 3.11+">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT license for HSL-owned software"></a>
-  <img src="https://img.shields.io/github/stars/harryin09-labs/n8n-workflow-ranker?style=for-the-badge&logo=github" alt="Stars">
-  <img src="https://img.shields.io/badge/n8n-Workflow%20Intelligence-orange?style=for-the-badge&logo=n8n" alt="n8n">
-  <img src="https://img.shields.io/github/repo-size/harryin09-labs/n8n-workflow-ranker?style=for-the-badge" alt="Repo Size">
+  <a href="https://github.com/harryin09-labs/n8n-workflow-ranker/actions/workflows/regression.yml"><img src="https://github.com/harryin09-labs/n8n-workflow-ranker/actions/workflows/regression.yml/badge.svg?branch=master" alt="Regression CI on master"></a>
+  <a href="requirements.txt"><img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?style=flat-square" alt="Tested Python versions 3.11 and 3.12"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-16804B?style=flat-square" alt="MIT license for HSL-owned software"></a>
+  <a href="#-quick-demo"><img src="https://img.shields.io/badge/Demo-Offline-0969DA?style=flat-square" alt="Offline synthetic demo"></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Policy-475569?style=flat-square" alt="Security reporting policy"></a>
 </p>
 
 > **An autonomous, evidence-based intelligence and ranking system for n8n workflow templates.** Discovers, crawls, analyzes, scores (12 dimensions), deduplicates, and ranks workflows from [n8n.io](https://n8n.io/workflows/) — with an interactive Streamlit dashboard and FastAPI REST API.
@@ -37,6 +39,7 @@
 - [🚀 Use Cases](#-use-cases)
 - [⚡ Quick Demo](#-quick-demo)
 - [✨ Key Capabilities](#-key-capabilities)
+- [How it works](#how-it-works)
 - [📂 Project Structure](#-project-structure)
 - [🛠️ Installation & Setup](#️-installation--setup)
 - [💻 Running the System](#-running-the-system)
@@ -100,6 +103,16 @@ Live discovery (`python -m agents.supervisor --limit 5`) requires network access
 | **🔄 Incremental Updates** | Continuous monitoring with change detection and version history |
 
 ---
+
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/workflow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/workflow-light.svg">
+  <img src="assets/diagrams/workflow-light.svg" alt="CLI trigger, authorized discovery, extraction, analysis, scoring, deduplication, ranking, SQLite and dashboard or API" width="100%">
+</picture>
+
+The manual CLI triggers the Python pipeline locally or on a self-hosted server. Live discovery requires authorized network access. The offline demo instead uses fictional fixtures and bypasses the network. The engine extracts workflow graphs, classifies cost and complexity, reviews security, scores and ranks workflows, and exposes results through the dashboard and API. Scoring is deterministic; no LLM is required.
 
 ## 📂 Project Structure
 
