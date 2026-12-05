@@ -15,3 +15,8 @@ This file records noteworthy changes. No public versioned release has been publi
 - Added original synthetic fixtures, isolated offline demo seeding and smoke tests.
 
 Core production discovery, scoring and dashboard behavior are unchanged.
+
+## Phase 3 documentation proposal
+
+- Product-first README, complete scoring reference, platform setup, API and schema guides, illustrative savings methodology and launch drafts.
+- No core application or dependency changes. Actual benchmark and screenshots remain later work.

@@ -8,7 +8,7 @@
   <img alt="HSL n8n Workflow Ranker — Stop searching. Start automating." src="assets/banners/hero-light.svg" width="100%">
 </picture>
 
-# n8n Workflow Intelligence & Ranking System
+# n8n Workflow Ranker
 
 **Stop searching. Start automating.**
 
@@ -24,87 +24,71 @@ Workflow discovery · Evidence-based ranking
   <a href="https://github.com/harryin09-labs/n8n-workflow-ranker/actions/workflows/regression.yml"><img src="https://github.com/harryin09-labs/n8n-workflow-ranker/actions/workflows/regression.yml/badge.svg?branch=master" alt="Regression CI on master"></a>
   <a href="requirements.txt"><img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?style=flat-square" alt="Tested Python versions 3.11 and 3.12"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-16804B?style=flat-square" alt="MIT license for HSL-owned software"></a>
-  <a href="#-quick-demo"><img src="https://img.shields.io/badge/Demo-Offline-0969DA?style=flat-square" alt="Offline synthetic demo"></a>
+  <a href="#quick-demo"><img src="https://img.shields.io/badge/Demo-Offline-0969DA?style=flat-square" alt="Offline synthetic demo"></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Policy-475569?style=flat-square" alt="Security reporting policy"></a>
 </p>
 
-> **An autonomous, evidence-based intelligence and ranking system for n8n workflow templates.** Discovers, crawls, analyzes, scores (12 dimensions), deduplicates, and ranks workflows from [n8n.io](https://n8n.io/workflows/) — with an interactive Streamlit dashboard and FastAPI REST API.
+**Discover, audit and rank n8n workflow templates using evidence rather than popularity alone.** Built for developers, automation agencies, AI builders and teams choosing their next automation.
 
----
+[Try the offline demo](#quick-demo) · [See how it works](#how-it-works) · [Scoring methodology](docs/SCORING.md) · [Technical docs](#documentation)
 
-**Try the dashboard with original synthetic examples:** see [Quick Demo](#-quick-demo). The previous recording has been withdrawn pending a synthetic-data capture.
+| 12 scoring dimensions | 8 dashboard sections | 8 synthetic demo workflows |
+| :---: | :---: | :---: |
+| Weighted scores and evidence | Explore, compare and shortlist | No live catalog or LLM needed |
 
----
+## The problem and solution
 
-## 📋 Table of Contents
-- [🧩 Problem Solved](#-problem-solved)
-- [🚀 Use Cases](#-use-cases)
-- [⚡ Quick Demo](#-quick-demo)
-- [✨ Key Capabilities](#-key-capabilities)
-- [How it works](#how-it-works)
-- [📂 Project Structure](#-project-structure)
-- [🛠️ Installation & Setup](#️-installation--setup)
-- [💻 Running the System](#-running-the-system)
-- [📊 Database Schema](#-database-schema)
-- [🤝 Contributing](#-contributing)
+| Question | Answer |
+| --- | --- |
+| Main problem | Finding the right workflow takes manual research. |
+| Why it exists | Popularity alone cannot establish quality, security or usefulness. |
+| How HSL addresses it | Discover, extract, analyze, audit, score, deduplicate and rank templates. |
+| Practical benefit | Reduce repetitive comparison work and focus human review on promising candidates. |
 
----
+## Use cases
 
-## 🧩 Problem Solved
+| Who it helps | Practical one-liner |
+| --- | --- |
+| n8n developers | Compare workflow candidates before building or adapting an automation. |
+| AI agent builders | Find candidates with agent and RAG components. |
+| Automation agencies | Compare setup complexity and cost indicators for client projects. |
+| Small businesses | Identify everyday automation opportunities worth evaluating. |
+| Security reviewers | Prioritize templates with static security findings for manual inspection. |
+| Beginners | Find simpler examples to learn from before tackling complex integrations. |
+| Cost-conscious users | Filter candidates by estimated dependency cost. |
+| Advanced builders | Explore hidden gems and detect similar workflow patterns. |
 
-The official n8n template library has **thousands of workflows** — but no quality ranking system. Finding a reliable, well-designed automation that actually solves your problem is like finding a needle in a haystack.
+## Quick demo
 
-This project solves:
-1. **Find Quality Workflows** — Discover templates that are actually reliable and practical, not just popular.
-2. **Assess Security & Reliability** — Automatically flag workflows with hardcoded secrets, dangerous `eval()` calls, or insecure webhooks.
-3. **Understand Complexity & Cost** — Instantly distinguish between free/low-cost "quick wins" and complex enterprise integrations.
-4. **Identify Duplicates/Variants** — Filter out repetitive templates to find original, high-value automation patterns.
+Start with eight original fictional workflows. Python 3.11 and 3.12 are covered by CI. Git and internet access are needed to obtain the source and install dependencies; the seeded demo itself is offline.
 
----
+**Windows PowerShell**
 
-## 🚀 Use Cases
-
-| User | How They Benefit |
-|------|-----------------|
-| **Enterprise Security Teams** | Auto-audit templates pre-deployment for secrets and dangerous patterns |
-| **n8n Power Users** | Discover "hidden gem" workflows with high reliability and low complexity |
-| **Consultants & Agencies** | Compare workflow solutions for clients by cost footprint and estimated time savings |
-| **Automation Builders** | Search templates scored across 12 dimensions — design quality, reusability, maintenance |
-
----
-
-## ⚡ Quick Demo
-
-Explore eight fictional workflows without crawling the live catalog or calling an LLM. Install dependencies first, then use a new, isolated database:
-
-```bash
-python -m pip install -r requirements.txt
-python -m demo.seed --database data/hsl_demo.db
-DATABASE_PATH=data/hsl_demo.db streamlit run dashboard/app.py
+```powershell
+git clone https://github.com/harryin09-labs/n8n-workflow-ranker.git
+cd n8n-workflow-ranker
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m demo.seed --database data/hsl_demo.db
+$env:DATABASE_PATH = "data/hsl_demo.db"
+$env:ENABLE_AI_SCORING = "false"
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
 
-Windows PowerShell: set `$env:DATABASE_PATH = "data/hsl_demo.db"` before running Streamlit. The seed command refuses existing files. Use a new filename for repeat runs. Demo identities, popularity and workflow content are fictional; scores are calculated by the existing engine, not evidence of real-world savings. Links use reserved `example.invalid` placeholders.
+**Linux / macOS**
 
-Live discovery (`python -m agents.supervisor --limit 5`) requires network access and appropriate rights to access and process the source catalog. It is separate from the offline demo.
+```bash
+git clone https://github.com/harryin09-labs/n8n-workflow-ranker.git
+cd n8n-workflow-ranker
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m demo.seed --database data/hsl_demo.db
+DATABASE_PATH=data/hsl_demo.db ENABLE_AI_SCORING=false .venv/bin/python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+```
 
----
+Open http://127.0.0.1:8501. For subsequent runs, choose a new database filename in both the seed command and DATABASE_PATH; existing files are refused. If using Python 3.12, substitute the corresponding interpreter. Demo IDs, creators, views and content are fictional; scores are calculated by the engine. Links use reserved example.invalid placeholders, not actual templates.
 
-## ✨ Key Capabilities
-
-| Category | Features |
-|----------|----------|
-| **🔍 Discovery** | Automatically finds templates via official sitemaps and search APIs |
-| **🤖 Crawler** | Polite crawling with token bucket rate limiting, disk caching, and retry backoff |
-| **🧬 Graph Extraction** | Parses node types, triggers, connections, AI components, credentials, databases |
-| **🏷️ Classification** | Complexity (Beginner→Expert), Cost (Free→Expensive), Security audit |
-| **📊 12-Dimension Scoring** | Practical usefulness, automation value, design quality, reliability, setup ease, reusability, documentation, integrations, security, maintenance, cost efficiency |
-| **🔗 Duplicate Detection** | Exact hash + structural fingerprint + semantic Jaccard similarity |
-| **🏆 Leaderboards** | 18+ auto-generated categories — Top AI Agents, Best Free, Hidden Gems, etc. |
-| **💬 Recommendation Engine** | Natural language query engine backed by database evidence |
-| **🖥️ Interactive Dashboard** | Full Streamlit GUI for browsing, filtering, and ranking workflows |
-| **🔄 Incremental Updates** | Continuous monitoring with change detection and version history |
-
----
+Expected result: eight discovered and eight analyzed fictional workflows in the dashboard. The offline pipeline and Streamlit AppTest are regression-tested. The replacement dashboard recording and authentic screenshots are planned for the showcase; the architecture graphics are illustrations, not screenshots. See [installation and live operation](docs/INSTALLATION.md) for API, updates and configuration.
 
 ## How it works
 
@@ -116,173 +100,106 @@ Live discovery (`python -m agents.supervisor --limit 5`) requires network access
   <img src="assets/diagrams/workflow-light.svg" alt="CLI trigger, authorized discovery, extraction, analysis, scoring, deduplication, ranking, SQLite and dashboard or API" width="100%">
 </picture>
 
-The manual CLI triggers the Python pipeline locally or on a self-hosted server. Live discovery requires authorized network access. The offline demo instead uses fictional fixtures and bypasses the network. The engine extracts workflow graphs, classifies cost and complexity, reviews security, scores and ranks workflows, and exposes results through the dashboard and API. Scoring is deterministic; no LLM is required.
+| Stage | What happens |
+| --- | --- |
+| 1. Trigger | Run the Python CLI manually; the separate offline seed command starts a local demo. |
+| 2. Runtime | Python on a local computer or self-hosted server, storing results in SQLite. |
+| 3. Processing / AI | Authorized live discovery and crawling, graph extraction, classification, static security review, deterministic scoring and deduplication. The AI provider is optional; the core scoring engine does not require an LLM. |
+| 4. Result | Ranked workflows, evidence and recommendations in Streamlit and the FastAPI REST interface. |
 
-## 📂 Project Structure
+The offline path bypasses live discovery. Live access, caching and redistribution require appropriate rights and compliance with applicable terms.
 
-```
-n8n-workflow-ranker/
-│
-├── agents/                      # Autonomous Agents Pipeline
-│   ├── supervisor.py            # End-to-end pipeline orchestrator
-│   ├── discovery.py             # Discovers templates from sitemaps & search
-│   ├── crawler.py               # Polite batch crawler
-│   ├── extractor.py             # Normalization and database extraction
-│   ├── analyst.py               # Complexity, cost, and usefulness analysis
-│   ├── security.py              # Security review and finding generation
-│   ├── scorer.py                # 12-dimension scoring and persistence
-│   ├── deduplicator.py          # Multi-layer duplicate detection
-│   ├── ranking.py               # Generates and caches leaderboards
-│   ├── updater.py               # Incremental monitoring and versioning
-│   └── recommendation.py       # Natural language query engine
-│
-├── crawler/                     # Low-Level Crawling Infrastructure
-│   ├── client.py                # HTTP client with retry, backoff, disk cache
-│   ├── discovery_sources.py     # Sitemap XML and Search API parser
-│   ├── workflow_page.py         # Full workflow JSON fetcher
-│   └── rate_limiter.py          # Token bucket rate limiter
-│
-├── extraction/                  # Extraction & Normalization
-│   ├── metadata.py              # Top-level template metadata
-│   ├── workflow_json.py         # Node graph, connections, credentials
-│   └── normalization.py         # Type aliases and fingerprint hashes
-│
-├── analysis/                    # Specialized Analyzers
-│   ├── complexity.py            # Complexity classification (Beginner to Expert)
-│   ├── cost.py                  # Paid vs Free dependencies & cost notes
-│   ├── security.py              # Embedded secrets & vulnerability scanner
-│   └── usefulness.py            # Business domain & time saved
-│
-├── scoring/                     # Scoring Rubric & Metrics
-│   ├── rubric.yaml              # Weights and rating label bounds
-│   ├── penalties.yaml           # Penalty rules and deductions
-│   ├── score.py                 # 12-criterion deterministic score engine
-│   ├── confidence.py            # 0-100% evidence completeness score
-│   ├── ai_capability.py         # 0-10 AI agent capability score
-│   └── value_gem.py             # Value Score and Hidden Gem Score
-│
-├── database/                    # SQLite Storage & Models
-│   ├── schema.sql               # PostgreSQL-compatible SQL schema
-│   ├── db.py                    # Connection manager, transactions, WAL mode
-│   └── models.py                # Pydantic data models
-│
-├── embeddings/                  # Similarity & Deduplication
-│   └── similarity.py            # Multi-layer duplicate detection
-│
-├── ai/                          # AI Provider Layer
-│   └── provider.py              # OpenAI-compatible API abstraction
-│
-├── dashboard/                   # Streamlit GUI
-│   └── app.py                   # Interactive web dashboard
-│
-├── api/                         # FastAPI Internal API
-│   └── app.py                   # REST endpoints
-│
-├── tests/                       # Pytest Test Suite
-│   ├── conftest.py              # Shared fixtures and mock workflows
-│   ├── test_discovery.py
-│   ├── test_extraction.py
-│   ├── test_analysis.py
-│   ├── test_scoring.py
-│   └── test_database.py
-│
-├── data/                        # Local Storage (gitignored)
-│   ├── raw/                     # Raw JSON payloads
-│   ├── normalized/              # Clean normalized workflow JSON
-│   ├── cache/                   # HTTP response disk cache
-│   └── n8n_workflows.db         # SQLite database
-│
-├── config.yaml                  # System configuration
-├── .env.example                 # Environment template
-├── requirements.txt             # Python dependencies
-├── CONTRIBUTING.md              # Contribution guidelines
-└── README.md                    # This file
-```
+## What you can explore
 
----
+- Compare ranked candidates and inspect the evidence behind their scores.
+- Filter workflows by complexity, dependency cost and integrations; explore static security findings and duplicate relationships.
+- Use the recommendation engine to shortlist candidates, then validate suitability yourself.
 
-## 🛠️ Installation & Setup
+## How scoring works
 
-**Prerequisites:** Python 3.11+
+The engine combines 12 weighted criteria into a 0–10 score, subtracts applicable penalties and clamps the result to 0–10.
 
-### 1. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
+| Dimension | Weight |
+| --- | ---: |
+| Daily-life practicality | 15% |
+| Automation value | 13% |
+| Practical usefulness | 10% |
+| Design quality | 10% |
+| Reliability | 10% |
+| Ease of setup | 10% |
+| Reusability | 8% |
+| Documentation | 5% |
+| Integration quality | 5% |
+| Security | 5% |
+| Cost efficiency | 5% |
+| Maintenance | 4% |
+| **Total** | **100%** |
 
-### 2. Configure Environment (Optional)
-The default configuration works out of the box. To enable AI-assisted scoring via a local LLM endpoint:
+Scores of 9–10 are Exceptional; 8–8.99 Excellent; 7–7.99 Very Good. Lower bands and penalties are explained in the [scoring methodology](docs/SCORING.md). Scores are static-analysis estimates, not proof that a workflow is safe, reliable in execution or profitable.
 
-```env
-AI_PROVIDER=openai_compatible
-AI_BASE_URL=http://127.0.0.1:20128/v1
-ENABLE_AI_SCORING=false
-```
+## Measurable benefits
 
----
+**Illustrative scenario — not a measured benchmark or guaranteed savings.**
 
-## 💻 Running the System
+| Assumption | Example |
+| --- | ---: |
+| Workflows reviewed per week | 50 |
+| Manual review time per workflow | 8 minutes |
+| Assisted review time per workflow | 1 minute |
+| Manual review total | 400 minutes |
+| Assisted review total | 50 minutes |
+| Potential time saved | 350 minutes (5 h 50 min/week) |
+| Assumed value of time | INR 500/hour |
+| Potential weekly time value | INR 2,917 (rounded) |
 
-### 🏃 Complete Pipeline (20 Workflows)
-```bash
-python -m agents.supervisor --limit 20
-```
+Formula: weekly hours saved = workflows × (manual minutes − assisted minutes) ÷ 60. Time value = hours saved × hourly value. Include setup, crawling, validation and ongoing costs in a real comparison. Time value is not cash savings. For five review days per week, the same hypothetical workload averages 70 minutes saved per day. No actual user-time benchmark has been performed; see [benchmark plan](docs/BENCHMARKS.md).
 
-### 🖥️ Interactive Dashboard
-```bash
-streamlit run dashboard/app.py
-```
+## Tools used
 
-### 🔄 Incremental Update Cycle
-```bash
-python -m agents.updater
-```
+| Tool | Role |
+| --- | --- |
+| Python | Discovery, analysis, scoring and orchestration |
+| n8n | Workflow ecosystem being analyzed; not required for the offline demo |
+| HTTPX / Requests / Beautiful Soup | HTTP and parsing infrastructure |
+| SQLite | Local workflow records, evidence and rankings |
+| Streamlit / Pandas / Altair | Interactive dashboard and data presentation |
+| FastAPI / Uvicorn / Pydantic | API server and data models |
+| Pytest / GitHub Actions | Regression and asset verification |
+| OpenAI-compatible provider | Optional integration; default disabled |
 
-### 🧪 Run Tests
-```bash
-python -m pytest -v
-```
+## FAQ
 
-### 🌐 FastAPI Backend
-```bash
-uvicorn api.app:app --reload --port 8000
-```
+**Do I need an API key or n8n installation?** Not for the offline demo or deterministic scoring.
 
----
+**How do I know the demo worked?** The overview should report eight discovered and eight analyzed workflows. The examples are fictional and their links are intentionally nonfunctional.
 
-## 📊 Database Schema
+**Does it execute imported workflows?** No. It analyzes metadata and graph structure; it is not an n8n execution service.
 
-13 relational tables in a single SQLite database (`data/n8n_workflows.db`):
+**Can it guarantee a safe workflow?** No. Static indicators require human review before deployment.
 
-| Table | Purpose |
-|-------|---------|
-| `discovery_records` | Discovered URLs, sources, crawl status |
-| `workflows` | Main catalog — scores, complexity, cost, security, hashes |
-| `workflow_nodes` | Extracted nodes, triggers, AI flags, credentials |
-| `workflow_integrations` | Connected apps and services |
-| `workflow_categories` | Taxonomy categories |
-| `score_evidence` | 12-dimension breakdown with exact evidence |
-| `penalties` | Deductions with cited evidence |
-| `security_findings` | Static audit findings with severity |
-| `duplicates` | Multi-layer duplicate and variant links |
-| `rankings` | Cached category leaderboards |
-| `workflow_versions` | Historical snapshots for change detection |
-| `crawl_runs` | Crawl session execution logs |
-| `crawl_errors` | Failed URL error queue |
+**Can I self-host it?** Yes, the Python application can run on a suitable local or cloud machine. Keep the internal API and dashboard private unless access controls are configured.
 
----
+**Is everything free?** HSL-owned code is MIT-licensed. Hosting, paid integrations and optional model usage may incur costs; third-party rights remain separate.
 
-## 🤝 Contributing
+**Can I download live catalog data?** Only with appropriate authorization and compliance with applicable access, caching and redistribution terms.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance. Original HSL-owned software and documentation are licensed under the [MIT License](LICENSE). Third-party catalog data, workflow content and other materials are excluded from that grant; see [third-party notices](THIRD_PARTY_NOTICES.md).
+## Documentation
 
-[Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+| Guide | Contents |
+| --- | --- |
+| [Installation](docs/INSTALLATION.md) | Setup, CLI, API and troubleshooting |
+| [Architecture](docs/ARCHITECTURE.md) | Modules and data flow |
+| [Scoring methodology](docs/SCORING.md) | Weights, penalties, rating bands and limitations |
+| [Database schema](docs/DATABASE.md) | Fourteen tables and storage |
+| [API reference](docs/API.md) | Internal REST endpoints |
+| [Benchmark plan](docs/BENCHMARKS.md) | How to measure actual time and cost |
+| [Launch toolkit](docs/LAUNCH_KIT.md) | Draft captions and hashtags |
+| [Brand guidelines](docs/BRAND_GUIDELINES.md) | HSL design system |
 
----
+## Contributing and trust
 
-<p align="center">
-  <b>Built with ❤️ for the n8n community</b><br>
-  <a href="https://github.com/harryin09-labs/n8n-workflow-ranker">⭐ Star on GitHub</a> •
-  <a href="https://github.com/harryin09-labs/n8n-workflow-ranker/issues">🐛 Report a Bug</a> •
-  <a href="https://github.com/harryin09-labs/n8n-workflow-ranker/discussions">💬 Start a Discussion</a>
-</p>
+[Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+
+Original HSL-owned software and documentation are licensed under [MIT](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for exclusions. This is an independent project, not an official n8n product.
+
+If this helps you evaluate workflows, consider starring the repository or sharing feedback through [GitHub Issues](https://github.com/harryin09-labs/n8n-workflow-ranker/issues).
