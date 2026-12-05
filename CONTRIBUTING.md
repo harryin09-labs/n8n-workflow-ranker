@@ -23,4 +23,4 @@ We love community contributions! Whether you're fixing a bug, adding a new scori
 
 ---
 
-**Licensing:** The project does not currently specify a license. Please discuss contribution licensing with the maintainer before submitting code.
+**Licensing:** Submit only contributions you have the right to license under the [MIT License](LICENSE). Identify third-party material and its license or permission separately; see [third-party notices](THIRD_PARTY_NOTICES.md).

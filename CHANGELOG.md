@@ -8,4 +8,7 @@ This file records noteworthy changes. No public versioned release has been publi
 - Clarified pending license status in README and contribution guidance.
 - Added repository security policy, roadmap, and review templates.
 
+- Added the MIT license for HSL-owned software and clarified third-party exclusions.
+- Added a read-only regression workflow for Python 3.11 and 3.12.
+
 No runtime behavior changes are included in this foundation update.

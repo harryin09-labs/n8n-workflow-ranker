@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python" alt="Python 3.11+">
-  <img src="https://img.shields.io/badge/License-Pending-lightgrey?style=for-the-badge" alt="License pending owner confirmation">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT license for HSL-owned software"></a>
   <img src="https://img.shields.io/github/stars/harryin09-labs/n8n-workflow-ranker?style=for-the-badge&logo=github" alt="Stars">
   <img src="https://img.shields.io/badge/n8n-Workflow%20Intelligence-orange?style=for-the-badge&logo=n8n" alt="n8n">
   <img src="https://img.shields.io/github/repo-size/harryin09-labs/n8n-workflow-ranker?style=for-the-badge" alt="Repo Size">
@@ -257,7 +257,7 @@ uvicorn api.app:app --reload --port 8000
 
 ## 🤝 Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance. Licensing is pending owner confirmation; no open-source license is currently specified.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance. Original HSL-owned software and documentation are licensed under the [MIT License](LICENSE). Third-party catalog data, workflow content and other materials are excluded from that grant; see [third-party notices](THIRD_PARTY_NOTICES.md).
 
 [Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
