@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python" alt="Python 3.11+">
-  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License MIT">
+  <img src="https://img.shields.io/badge/License-Pending-lightgrey?style=for-the-badge" alt="License pending owner confirmation">
   <img src="https://img.shields.io/github/stars/harryin09-labs/n8n-workflow-ranker?style=for-the-badge&logo=github" alt="Stars">
   <img src="https://img.shields.io/badge/n8n-Workflow%20Intelligence-orange?style=for-the-badge&logo=n8n" alt="n8n">
   <img src="https://img.shields.io/github/repo-size/harryin09-labs/n8n-workflow-ranker?style=for-the-badge" alt="Repo Size">
@@ -257,7 +257,9 @@ uvicorn api.app:app --reload --port 8000
 
 ## 🤝 Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance. Licensing is pending owner confirmation; no open-source license is currently specified.
+
+[Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ---
 

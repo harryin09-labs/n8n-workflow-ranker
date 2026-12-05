@@ -23,4 +23,4 @@ We love community contributions! Whether you're fixing a bug, adding a new scori
 
 ---
 
-*By contributing, you agree that your contributions will be licensed under the project's license (to be added).*
+**Licensing:** The project does not currently specify a license. Please discuss contribution licensing with the maintainer before submitting code.
