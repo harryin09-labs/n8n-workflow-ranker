@@ -20,22 +20,15 @@ from dashboard.explorer import RANKINGS, SORTS, explorer_page, leaderboard_page,
 from agents.recommendation import RecommendationEngine
 from agents.ranking import RankingAgent
 
-from urllib.parse import urlsplit
+from dashboard.audit import safe_catalog_url, evidence_chart, cautious_claim
 
 
 def source_link(url):
-    try:
-        parsed = urlsplit(str(url or ""))
-        allowed = (parsed.scheme == "https" and parsed.netloc == "n8n.io"
-                   and parsed.path.startswith("/workflows/")
-                   and not any(ord(ch) < 33 for ch in str(url)))
-    except ValueError:
-        allowed = False
-    if allowed:
-        st.link_button("Open source workflow", str(url))
+    validated = safe_catalog_url(url)
+    if validated:
+        st.link_button("Open source workflow", validated)
     else:
         st.caption("Source link unavailable or synthetic.")
-
 
 def plain(value):
     st.text(str(value if value is not None else ""))
@@ -306,11 +299,14 @@ if section == "Workflow Detail Audit":
         m1, m2, m3 = st.columns(3)
         m4, m5, m6 = st.columns(3)
         m7, _, _ = st.columns(3)
-        m1.metric("Overall Score", f"{wf['overall_score']:.2f} / 10", wf["rating_label"])
-        m2.metric("Daily Practicality", f"{wf.get('daily_life_practicality_score') or 0.0:.1f} / 10", wf.get("daily_life_use_frequency") or "Weekly")
+        m1.metric("Overall Score", f"{wf['overall_score']:.2f} / 10")
+        m1.text(wf["rating_label"])
+        m2.metric("Daily Practicality", f"{wf.get('daily_life_practicality_score') or 0.0:.1f} / 10")
+        m2.text(wf.get("daily_life_use_frequency") or "Unknown frequency")
         m3.metric("Confidence", f"{wf['confidence_score']:.0f}%")
         m4.metric("Value Score", f"{wf['value_score']:.1f} / 10")
-        m5.metric("Security Score", f"{wf['security_score']:.1f} / 10", wf['security_risk_level'])
+        m5.metric("Security Score", f"{wf['security_score']:.1f} / 10")
+        m5.text(wf["security_risk_level"])
         m6.metric("Complexity", wf["complexity"])
         m7.metric("Cost Class", wf["cost_class"])
 
@@ -320,7 +316,10 @@ if section == "Workflow Detail Audit":
 
         # Score Breakdown & Evidence Table
         st.write("#### 📊 12-Dimension Evidence-Based Scoring Breakdown")
+        st.caption("Stored evidence only · scores describe static analysis, not successful execution.")
         if evidence:
+            st.altair_chart(evidence_chart(evidence), use_container_width=True, theme="streamlit")
+            st.caption(f"{len(evidence)} recorded criteria. Raw scores and weighted contributions are distinct.")
             ev_df = pd.DataFrame([{
                 "Criterion": e["criterion"].replace("_", " ").title(),
                 "Raw Score": f"{e['raw_score']:.1f} / 10",
@@ -333,6 +332,14 @@ if section == "Workflow Detail Audit":
             } for e in evidence])
             st.dataframe(ev_df, use_container_width=True, hide_index=True)
 
+        else:
+            st.info("No score evidence recorded for this workflow.")
+        st.write("#### Score reconciliation")
+        a, b, c = st.columns(3)
+        a.metric("Base score", f"{wf['base_score']:.2f}")
+        b.metric("Recorded deductions", f"{sum(p['penalty_amount'] for p in penalties):.2f}")
+        c.metric("Final stored score", f"{wf['overall_score']:.2f}")
+        st.caption("Final score may include clamping and rounding. Deductions are heuristic labels.")
         if penalties:
             st.write("#### ⚠️ Penalties Deducted")
             for p in penalties:
@@ -343,7 +350,12 @@ if section == "Workflow Detail Audit":
         if sec_findings:
             for sf in sec_findings:
                 risk = sf["risk_level"]
-                color = "red" if risk in ("HIGH", "CRITICAL") else "orange" if risk == "MEDIUM" else "green"
+                if risk in ("HIGH", "CRITICAL"):
+                    st.error("High-priority static finding")
+                elif risk == "MEDIUM":
+                    st.warning("Medium-priority static finding")
+                else:
+                    st.info("Recorded static finding")
                 plain(f"[{risk}] {sf['finding_type']}: {sf['description']}\nRecommendation: {sf['recommendation']}")
         else:
             st.info("No static findings recorded. Review the workflow before execution.")
@@ -352,6 +364,11 @@ if section == "Workflow Detail Audit":
         st.write("#### 🧩 Workflow Topology & Integrations")
         plain(f"Integrations ({len(integrations)}): {', '.join([i['integration_name'] for i in integrations]) or 'None'}")
         
+        a, b, c = st.columns(3)
+        a.metric("Recorded nodes", len(nodes))
+        b.metric("Trigger nodes", sum(bool(n["is_trigger"]) for n in nodes))
+        c.metric("AI nodes", sum(bool(n["is_ai"]) for n in nodes))
+        st.caption("Node inventory, not an execution graph; connections are not inferred.")
         if nodes:
             node_table = pd.DataFrame([{
                 "Node Name": n["node_name"],
@@ -383,27 +400,38 @@ if section == "Recommendation Engine":
         "Best workflow with no paid API",
     ]
     
-    col_ex1, col_ex2 = st.columns([1, 3])
-    with col_ex1:
-        st.write("**Try Example Queries:**")
-        for eq in example_queries[:5]:
-            if st.button(eq, key=f"ex_{eq}"):
-                st.session_state["query_input"] = eq
-                
-    with col_ex2:
-        user_q = st.text_input("Enter your automation goal or question:", value=st.session_state.get("query_input", "Best daily-life automations"))
-        submit_btn = st.button("Get Evidence-Backed Recommendations 🚀", type="primary")
-
-    if user_q and (submit_btn or "query_input" in st.session_state):
-        recs = rec_engine.recommend(user_q, limit=5)
+    st.caption("Rule-based matching; some preferences are soft ranking signals, not strict guarantees.")
+    query_key = "hsl_rec_query"
+    if query_key not in st.session_state:
+        st.session_state[query_key] = "Best daily-life automations"
+    example = st.selectbox("Example goals", example_queries)
+    if st.button("Use example", key="rec_example"):
+        st.session_state[query_key] = example
+    user_q = st.text_input("Enter your automation goal or question:", key=query_key)
+    limit = st.selectbox("Number of recommendations", [3, 5, 10], index=1)
+    if st.button("Get Evidence-Backed Recommendations 🚀", type="primary"):
+        if user_q.strip():
+            st.session_state["hsl_rec_result"] = (user_q.strip(), limit, rec_engine.recommend(user_q.strip(), limit=limit))
+        else:
+            st.session_state.pop("hsl_rec_result", None)
+            st.warning("Enter an automation goal first.")
+    result = st.session_state.get("hsl_rec_result")
+    if result:
+        submitted_q, submitted_limit, recs = result
+        if submitted_q != user_q.strip() or submitted_limit != limit:
+            st.info("Inputs changed. Submit to refresh the displayed results.")
         st.subheader("Top recommendations")
-        plain(user_q)
+        plain(submitted_q)
         
         if recs:
             for i, r in enumerate(recs, start=1):
                 with st.container(border=True):
                     plain(f"#{i} {r['workflow_name']}")
                     plain(r['problem_it_solves'])
+                    a, b, c = st.columns(3)
+                    a.metric("Overall", f"{r['overall_score']}/10")
+                    b.metric("Daily practicality", f"{r['daily_life_practicality_score']}/10")
+                    c.metric("Confidence", f"{r['confidence']}%")
                     plain(f"Overall: {r['overall_score']}/10 ({r['rating_label']}) | Daily practicality: {r['daily_life_practicality_score']}/10 ({r['daily_life_use_frequency']})")
                     plain(f"Confidence: {r['confidence']}% | Cost: {r['cost']} | Complexity: {r['complexity']}")
                     plain("Integrations: " + ', '.join(r['integrations']))
@@ -411,10 +439,10 @@ if section == "Recommendation Engine":
                     plain(r['why_recommended'])
                     st.markdown("**Strengths**")
                     for strength in r['strengths']:
-                        plain(strength)
+                        plain(cautious_claim(strength))
                     st.markdown("**Considerations**")
                     for weakness in r['weaknesses']:
-                        plain(weakness)
+                        plain(cautious_claim(weakness))
                     source_link(r['original_url'])
         else:
             st.warning("No matching workflows found for this specific query. Try relaxing constraints.")

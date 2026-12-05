@@ -11,3 +11,7 @@ Overview uses a consistent SQLite read snapshot, nine native metric cards, ID-ma
 ## Phase 4D — Explorer and rankings
 
 Parameterized literal substring search includes integration records via EXISTS; advanced filters combine with AND. Six allowlisted sorts use deterministic ID tie-breaking. Count and page rows share a read transaction. Page state resets on filter/category changes and clamps to available pages. All 27 cached ranking categories preserved. CSV/JSON downloads are current-page only; CSV protects formula-like strings and JSON preserves values. No full-catalog export, no engine/schema changes. Browser download and responsive QA remain pending.
+
+## Phase 4E — Audit and recommendation presentation
+
+Static evidence chart, base/deduction/final score reconciliation, severity guidance and node inventory. Recommendation example selection and explicit submission retain last results and identify stale inputs. Safe catalog URL helper and cautious wording for unsupported execution/cost claims. Recommendation engine remains heuristic; preferences may be soft signals. Browser QA and broader security/performance testing remain outstanding.
