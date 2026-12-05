@@ -1,5 +1,11 @@
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banners/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/banners/hero-light.svg">
+  <img alt="HSL n8n Workflow Ranker — Stop searching. Start automating." src="assets/banners/hero-light.svg" width="100%">
+</picture>
+
 # n8n Workflow Intelligence & Ranking System
 
 **Workflow discovery · Evidence-based ranking**
