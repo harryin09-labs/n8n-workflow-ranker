@@ -43,7 +43,7 @@ Workflow discovery · Evidence-based ranking
 | Main problem | Finding the right workflow takes manual research. |
 | Why it exists | Popularity alone cannot establish quality, security or usefulness. |
 | How HSL addresses it | Discover, extract, analyze, audit, score, deduplicate and rank templates. |
-| Practical benefit | Shortlist candidates faster and focus human review where it matters. |
+| Practical benefit | Reduce repetitive comparison work and focus human review on promising candidates. |
 
 ## Use cases
 
@@ -86,9 +86,9 @@ python3.11 -m venv .venv
 DATABASE_PATH=data/hsl_demo.db ENABLE_AI_SCORING=false .venv/bin/python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
 
-Open http://127.0.0.1:8501. Use a new database filename for subsequent seed runs: existing files are refused. If using Python 3.12, substitute the corresponding interpreter. Demo IDs, creators, views and content are fictional; scores are calculated by the engine. Links use reserved example.invalid placeholders, not actual templates.
+Open http://127.0.0.1:8501. For subsequent runs, choose a new database filename in both the seed command and DATABASE_PATH; existing files are refused. If using Python 3.12, substitute the corresponding interpreter. Demo IDs, creators, views and content are fictional; scores are calculated by the engine. Links use reserved example.invalid placeholders, not actual templates.
 
-The offline pipeline and Streamlit AppTest are regression-tested. The replacement dashboard recording and authentic screenshots are planned for the showcase; the architecture graphics are illustrations, not screenshots. See [installation and live operation](docs/INSTALLATION.md) for API, updates and configuration.
+Expected result: eight discovered and eight analyzed fictional workflows in the dashboard. The offline pipeline and Streamlit AppTest are regression-tested. The replacement dashboard recording and authentic screenshots are planned for the showcase; the architecture graphics are illustrations, not screenshots. See [installation and live operation](docs/INSTALLATION.md) for API, updates and configuration.
 
 ## How it works
 
@@ -108,6 +108,12 @@ The offline pipeline and Streamlit AppTest are regression-tested. The replacemen
 | 4. Result | Ranked workflows, evidence and recommendations in Streamlit and the FastAPI REST interface. |
 
 The offline path bypasses live discovery. Live access, caching and redistribution require appropriate rights and compliance with applicable terms.
+
+## What you can explore
+
+- Compare ranked candidates and inspect the evidence behind their scores.
+- Filter workflows by complexity, dependency cost and integrations; explore static security findings and duplicate relationships.
+- Use the recommendation engine to shortlist candidates, then validate suitability yourself.
 
 ## How scoring works
 
@@ -146,7 +152,7 @@ Scores of 9–10 are Exceptional; 8–8.99 Excellent; 7–7.99 Very Good. Lower 
 | Assumed value of time | INR 500/hour |
 | Potential weekly time value | INR 2,917 (rounded) |
 
-Formula: weekly hours saved = workflows × (manual minutes − assisted minutes) ÷ 60. Time value = hours saved × hourly value. Include setup, crawling, validation and ongoing costs in a real comparison. Time value is not cash savings. No actual user-time benchmark has been performed; see [benchmark plan](docs/BENCHMARKS.md).
+Formula: weekly hours saved = workflows × (manual minutes − assisted minutes) ÷ 60. Time value = hours saved × hourly value. Include setup, crawling, validation and ongoing costs in a real comparison. Time value is not cash savings. For five review days per week, the same hypothetical workload averages 70 minutes saved per day. No actual user-time benchmark has been performed; see [benchmark plan](docs/BENCHMARKS.md).
 
 ## Tools used
 
@@ -164,6 +170,8 @@ Formula: weekly hours saved = workflows × (manual minutes − assisted minutes)
 ## FAQ
 
 **Do I need an API key or n8n installation?** Not for the offline demo or deterministic scoring.
+
+**How do I know the demo worked?** The overview should report eight discovered and eight analyzed workflows. The examples are fictional and their links are intentionally nonfunctional.
 
 **Does it execute imported workflows?** No. It analyzes metadata and graph structure; it is not an n8n execution service.
 

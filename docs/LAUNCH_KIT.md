@@ -10,7 +10,7 @@ Drafts for owner review and future launch; not published posts. No guarantee of 
 
 ## X
 
-Which n8n workflows are worth your time? HSL Workflow Ranker compares templates across 12 scoring dimensions, flags static security concerns and surfaces ranked candidates. Try the offline demo.
+Which n8n workflows deserve your time? HSL Workflow Ranker compares 12 scoring dimensions and surfaces static security findings. Try the offline demo — no LLM required.
 
 https://github.com/harryin09-labs/n8n-workflow-ranker
 

@@ -18,7 +18,7 @@ Sources: [implemented engine](../scoring/score.py), [rubric](../scoring/rubric.y
 | `maintenance` | 4% |
 | Total | 100% |
 
-Each criterion receives a raw score and weighted contribution. Base score is the sum of weighted contributions. Final score is the base score minus deductions, clamped to 0–10 and rounded to two decimals. Current engine penalties include missing setup documentation (0.3) and hardcoded credentials (1.0), when the corresponding conditions apply. See code for exact triggers.
+Each criterion receives a raw score and weighted contribution. Base score is the sum of weighted contributions. Final score is the base score minus deductions, clamped to 0–10 and rounded to two decimals. The implementation subtracts 0.3 when the stripped description has fewer than 10 characters (penalty key `missing_setup_documentation`), and 1.0 when the static security score is below 6.0 (key `hardcoded_credentials`). The latter key is a heuristic label, not proof that credentials were found. Both deductions can apply. Each weighted contribution is rounded to four decimal places before summation.
 
 | Range | Label |
 | --- | --- |
