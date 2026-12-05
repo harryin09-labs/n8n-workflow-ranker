@@ -18,6 +18,27 @@ from database.db import fetch_all, fetch_one, init_db
 from agents.recommendation import RecommendationEngine
 from agents.ranking import RankingAgent
 
+from urllib.parse import urlsplit
+
+
+def source_link(url):
+    try:
+        parsed = urlsplit(str(url or ""))
+        allowed = (parsed.scheme == "https" and parsed.netloc == "n8n.io"
+                   and parsed.path.startswith("/workflows/")
+                   and not any(ord(ch) < 33 for ch in str(url)))
+    except ValueError:
+        allowed = False
+    if allowed:
+        st.link_button("Open source workflow", str(url))
+    else:
+        st.caption("Source link unavailable or synthetic.")
+
+
+def plain(value):
+    st.text(str(value if value is not None else ""))
+
+
 st.set_page_config(
     page_title="n8n Workflow Intelligence & Ranking System",
     page_icon="⚡",
@@ -31,30 +52,18 @@ init_db()
 rec_engine = RecommendationEngine()
 ranking_agent = RankingAgent()
 
-# Custom Header
-st.markdown("""
-<div style="background: linear-gradient(135deg, #FF6D5A 0%, #EA4C89 100%); padding: 22px; border-radius: 12px; color: white; margin-bottom: 20px;">
-    <h1 style="margin: 0; color: white;">⚡ n8n Workflow Intelligence & Ranking System</h1>
-    <p style="margin: 6px 0 0 0; font-size: 1.1em; opacity: 0.95;">
-        Autonomous discovery, 12-dimension deterministic scoring, Daily-Life Practicality analysis, security audits, duplicate detection, and evidence-based recommendations.
-    </p>
-</div>
-""", unsafe_allow_html=True)
-
-# Navigation
-tabs = st.tabs([
-    "📊 Overview & Metrics",
-    "🌟 Daily-Life Automations",
-    "🏆 Leaderboards & Rankings",
-    "💎 Hidden Gems",
-    "🔍 Workflow Explorer",
-    "📑 Workflow Detail Audit",
-    "💡 Recommendation Engine",
-    "👥 Duplicate Intelligence"
-])
+# HSL workspace shell
+st.sidebar.title("HSL")
+st.sidebar.caption("Harpreet Singh Lab · Workflow intelligence")
+SECTIONS = ["Overview & Metrics","Daily-Life Automations","Leaderboards & Rankings","Hidden Gems","Workflow Explorer","Workflow Detail Audit","Recommendation Engine","Duplicate Intelligence"]
+section = st.sidebar.radio("Workspace", SECTIONS, key="hsl_section")
+st.sidebar.caption("Appearance: use Streamlit's native theme settings.")
+st.sidebar.caption("Scores are static indicators, not execution guarantees.")
+st.title("n8n Workflow Ranker")
+st.caption("HSL · Discover, analyze, score and rank")
 
 # TAB 1: OVERVIEW & ANALYTICS
-with tabs[0]:
+if section == "Overview & Metrics":
     st.subheader("System Health & Catalog Metrics")
     
     total_disc = fetch_one("SELECT COUNT(*) as count FROM discovery_records")["count"]
@@ -65,7 +74,9 @@ with tabs[0]:
     total_free = fetch_one("SELECT COUNT(*) as count FROM workflows WHERE cost_class = 'FREE'")["count"]
     total_gems = fetch_one("SELECT COUNT(*) as count FROM workflows WHERE hidden_gem_score >= 7.0")["count"]
 
-    col1, col2, col3, col4, col5, col6, col7 = st.columns(7)
+    col1, col2, col3 = st.columns(3)
+    col4, col5, col6 = st.columns(3)
+    col7, _, _ = st.columns(3)
     col1.metric("Discovered", f"{total_disc:,}")
     col2.metric("Analyzed", f"{total_analyzed:,}")
     col3.metric("Avg Overall Score", f"{avg_score:.2f} / 10")
@@ -76,7 +87,8 @@ with tabs[0]:
 
     st.markdown("---")
     
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2 = st.columns(2)
+    c3, c4 = st.columns(2)
     
     with c1:
         st.write("##### Daily-Life Practicality Distribution")
@@ -111,7 +123,7 @@ with tabs[0]:
             st.info("No workflow data yet.")
 
 # TAB 2: DAILY-LIFE AUTOMATIONS
-with tabs[1]:
+if section == "Daily-Life Automations":
     st.subheader("🌟 Top Daily-Life Automations & Practical Workflows")
     st.write("Ranked primarily by **Practical Use in Daily Life Score** (15% weight) — measuring genuine everyday usefulness, frequency, and time saved in normal personal or professional routines.")
     
@@ -137,34 +149,20 @@ with tabs[1]:
     )
     
     if daily_life_workflows:
-        for idx, wf in enumerate(daily_life_workflows, 1):
-            with st.container():
-                st.markdown(f"""
-                <div style="border: 1px solid #e2e8f0; border-left: 6px solid #10B981; padding: 16px; border-radius: 8px; margin-bottom: 16px; background: #ffffff;">
-                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                        <h3 style="margin: 0 0 6px 0; color: #1E293B;">#{idx} {wf['title']}</h3>
-                        <span style="background: #ECFDF5; color: #059669; font-weight: bold; padding: 4px 10px; border-radius: 20px; font-size: 0.9em;">
-                            Daily Practicality: {wf['daily_life_practicality_score']:.1f} / 10 ({wf['daily_life_practicality_label']})
-                        </span>
-                    </div>
-                    <p style="margin: 4px 0 10px 0; font-size: 1.05em; color: #334155; font-style: italic;">
-                        🎯 <b>Problem It Solves:</b> {wf['problem_it_solves'] or 'Automates recurring task.'}
-                    </p>
-                    <p style="margin: 0 0 8px 0; font-size: 0.9em; color: #64748B;">
-                        <b>Overall Score:</b> {wf['overall_score']:.2f}/10 ({wf['rating_label']}) | 
-                        <b>Frequency:</b> {wf['daily_life_use_frequency']} | 
-                        <b>Complexity:</b> {wf['complexity']} | 
-                        <b>Cost:</b> {wf['cost_class']} | 
-                        <b>Confidence:</b> {wf['confidence_score']:.0f}%
-                    </p>
-                    <a href="{wf['canonical_url']}" target="_blank" style="color: #059669; font-weight: bold; text-decoration: none; font-size: 0.9em;">🔗 View on n8n.io &rarr;</a>
-                </div>
-                """, unsafe_allow_html=True)
+        for idx, wf in enumerate(daily_life_workflows, dl_offset + 1):
+            with st.container(border=True):
+                plain(f"#{idx} {wf['title']}")
+                st.metric("Daily practicality", f"{wf['daily_life_practicality_score']:.1f} / 10")
+                plain(wf['daily_life_practicality_label'])
+                plain(wf['problem_it_solves'] or 'Automates recurring task.')
+                plain(f"Overall: {wf['overall_score']:.2f}/10 ({wf['rating_label']}) | Frequency: {wf['daily_life_use_frequency']}")
+                plain(f"Complexity: {wf['complexity']} | Cost: {wf['cost_class']} | Confidence: {wf['confidence_score']:.0f}%")
+                source_link(wf['canonical_url'])
     else:
         st.info("No daily life workflows indexed yet.")
 
 # TAB 3: HIDDEN GEMS — specially curated high-quality low-visibility workflows
-with tabs[3]:
+if section == "Hidden Gems":
     st.subheader("💎 Hidden Gems — Underappreciated, High-Quality Workflows")
     st.write("These workflows score well across all quality dimensions but have **low visibility** — perfect for discovering valuable automations the community hasn't widely adopted yet.")
     
@@ -188,34 +186,20 @@ with tabs[3]:
     
     if gems:
         for idx, gem in enumerate(gems, start=1 + (gem_page-1)*25):
-            with st.container():
-                st.markdown(f"""
-                <div style="border: 1px solid #e2e8f0; border-left: 6px solid #7C3AED; padding: 16px; border-radius: 8px; margin-bottom: 16px; background: #ffffff;">
-                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                        <h3 style="margin: 0 0 6px 0; color: #1E293B;">#<span style="color: #7C3AED;">{idx}</span> ✨ {gem['title']}</h3>
-                        <span style="background: #F5F3FF; color: #6D28D9; font-weight: bold; padding: 4px 10px; border-radius: 20px; font-size: 0.9em;">
-                            Gem Score: {gem['hidden_gem_score']:.1f} ⭐ | Views: {gem['views']:,}
-                        </span>
-                    </div>
-                    <p style="margin: 4px 0 10px 0; font-size: 1.05em; color: #334155; font-style: italic;">
-                        🎯 <b>Problem It Solves:</b> {gem['problem_it_solves'] or 'Description unavailable'}
-                    </p>
-                    <p style="margin: 0 0 8px 0; font-size: 0.9em; color: #64748B;">
-                        <b>Overall Score:</b> {gem['overall_score']:.2f}/10 ({gem['rating_label']}) |
-                        <b>Daily-Life:</b> {gem['daily_life_practicality_score']:.1f}/10 ({gem['daily_life_use_frequency']}) |
-                        <b>Nodes:</b> {gem['node_count']} |
-                        <b>Cost:</b> {gem['cost_class']} |
-                        <b>Complexity:</b> {gem['complexity']} |
-                        <b>By:</b> {gem['creator_name'] or 'Unknown'}
-                    </p>
-                    <a href="{gem['canonical_url']}" target="_blank" style="color: #6D28D9; font-weight: bold; text-decoration: none; font-size: 0.9em;">🔗 View on n8n.io &rarr;</a>
-                </div>
-                """, unsafe_allow_html=True)
+            with st.container(border=True):
+                plain(f"#{idx} {gem['title']}")
+                st.metric("Gem score", f"{gem['hidden_gem_score']:.1f}/10")
+                plain(gem['problem_it_solves'] or 'Description unavailable')
+                plain(f"Views: {gem['views']:,} | Overall: {gem['overall_score']:.2f}/10 ({gem['rating_label']})")
+                plain(f"Daily-life: {gem['daily_life_practicality_score']:.1f}/10 | Frequency: {gem['daily_life_use_frequency']}")
+                plain(f"Nodes: {gem['node_count']} | Cost: {gem['cost_class']} | Complexity: {gem['complexity']}")
+                plain(f"Creator: {gem['creator_name'] or 'Unknown'}")
+                source_link(gem['canonical_url'])
     else:
         st.info("No hidden gems found on this page.")
 
 # TAB 2 (cont): LEADERBOARDS & RANKINGS
-with tabs[2]:
+if section == "Leaderboards & Rankings":
     st.subheader("Curated Leaderboards & Multi-Category Rankings")
     
     rankings_available = [
@@ -276,10 +260,12 @@ with tabs[2]:
         st.info("No rankings cached for this category yet. Run ranking agent to populate.")
 
 # TAB 4: WORKFLOW EXPLORER
-with tabs[4]:
+if section == "Workflow Explorer":
     st.subheader("Filter, Search, and Explore Workflows")
     
-    f1, f2, f3, f4, f5 = st.columns(5)
+    f1, f2 = st.columns(2)
+    f3, f4 = st.columns(2)
+    f5 = st.container()
     with f1:
         min_s = st.slider("Min Overall Score", 0.0, 10.0, 0.0, 0.1)
     with f2:
@@ -339,7 +325,7 @@ with tabs[4]:
         st.info("No workflows found matching the specified criteria.")
 
 # TAB 5: WORKFLOW DETAIL VIEW
-with tabs[5]:
+if section == "Workflow Detail Audit":
     st.subheader("Comprehensive Workflow Audit & Deep Dive")
     
     all_workflows = fetch_all("SELECT workflow_id, title, overall_score FROM workflows ORDER BY overall_score DESC")
@@ -357,23 +343,17 @@ with tabs[5]:
         sec_findings = fetch_all("SELECT * FROM security_findings WHERE workflow_id = ?", (selected_id,))
 
         # Top Mandatory Summary Box
-        st.markdown(f"""
-        <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 18px; margin-bottom: 20px;">
-            <h2 style="margin: 0 0 10px 0; color: #0F172A;">{wf['title']}</h2>
-            <div style="background: #EFF6FF; border-left: 4px solid #3B82F6; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px;">
-                <b style="color: #1D4ED8;">🎯 Problem It Solves:</b>
-                <span style="font-size: 1.05em; color: #1E293B;"> {wf.get('problem_it_solves') or 'Automates recurring task.'}</span>
-            </div>
-            <p style="margin: 0; color: #475569;">
-                <b>Canonical URL:</b> <a href="{wf['canonical_url']}" target="_blank">{wf['canonical_url']}</a> | 
-                <b>Creator:</b> {wf['creator_name'] or 'Unknown'} (@{wf['creator_username'] or 'unknown'}) | 
-                <b>Views:</b> {wf['views']:,}
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
+        with st.container(border=True):
+            plain(wf['title'])
+            st.markdown("**Problem it solves**")
+            plain(wf.get('problem_it_solves') or 'Automates recurring task.')
+            plain(f"Creator: {wf['creator_name'] or 'Unknown'} (@{wf['creator_username'] or 'unknown'}) | Views: {wf['views']:,}")
+            source_link(wf['canonical_url'])
 
         # Top Badges Summary
-        m1, m2, m3, m4, m5, m6, m7 = st.columns(7)
+        m1, m2, m3 = st.columns(3)
+        m4, m5, m6 = st.columns(3)
+        m7, _, _ = st.columns(3)
         m1.metric("Overall Score", f"{wf['overall_score']:.2f} / 10", wf["rating_label"])
         m2.metric("Daily Practicality", f"{wf.get('daily_life_practicality_score') or 0.0:.1f} / 10", wf.get("daily_life_use_frequency") or "Weekly")
         m3.metric("Confidence", f"{wf['confidence_score']:.0f}%")
@@ -384,7 +364,7 @@ with tabs[5]:
 
         if wf.get("description"):
             with st.expander("📝 Full Description & Overview", expanded=True):
-                st.write(wf["description"])
+                plain(wf["description"])
 
         # Score Breakdown & Evidence Table
         st.write("#### 📊 12-Dimension Evidence-Based Scoring Breakdown")
@@ -404,7 +384,7 @@ with tabs[5]:
         if penalties:
             st.write("#### ⚠️ Penalties Deducted")
             for p in penalties:
-                st.warning(f"**{p['penalty_type']} (-{p['penalty_amount']} pts):** {p['evidence']}")
+                plain(f"{p['penalty_type']} (-{p['penalty_amount']} pts): {p['evidence']}")
 
         # Security Findings
         st.write("#### 🛡️ Security Audit Findings")
@@ -412,13 +392,13 @@ with tabs[5]:
             for sf in sec_findings:
                 risk = sf["risk_level"]
                 color = "red" if risk in ("HIGH", "CRITICAL") else "orange" if risk == "MEDIUM" else "green"
-                st.markdown(f"- **[{risk}] {sf['finding_type']}:** {sf['description']}\n  - *Recommendation:* {sf['recommendation']}")
+                plain(f"[{risk}] {sf['finding_type']}: {sf['description']}\nRecommendation: {sf['recommendation']}")
         else:
-            st.success("✅ Clean security scan: No embedded credentials or dangerous injection patterns detected.")
+            st.info("No static findings recorded. Review the workflow before execution.")
 
         # Architecture & Nodes
         st.write("#### 🧩 Workflow Topology & Integrations")
-        st.write(f"**Integrations ({len(integrations)}):** {', '.join([i['integration_name'] for i in integrations]) or 'None'}")
+        plain(f"Integrations ({len(integrations)}): {', '.join([i['integration_name'] for i in integrations]) or 'None'}")
         
         if nodes:
             node_table = pd.DataFrame([{
@@ -435,7 +415,7 @@ with tabs[5]:
         st.info("No workflows indexed yet. Run supervisor pipeline first.")
 
 # TAB 6: RECOMMENDATION ENGINE
-with tabs[6]:
+if section == "Recommendation Engine":
     st.subheader("💡 Natural Language Recommendation Engine")
     st.write("Ask natural-language questions to discover the best evidence-backed workflows for your specific automation use case.")
 
@@ -464,47 +444,31 @@ with tabs[6]:
 
     if user_q and (submit_btn or "query_input" in st.session_state):
         recs = rec_engine.recommend(user_q, limit=5)
-        st.write(f"### Top Recommendations for: *\"{user_q}\"*")
+        st.subheader("Top recommendations")
+        plain(user_q)
         
         if recs:
             for i, r in enumerate(recs, start=1):
-                with st.container():
-                    st.markdown(f"""
-                    <div style="border: 1px solid #e2e8f0; border-left: 6px solid #FF6D5A; padding: 18px; border-radius: 8px; margin-bottom: 16px; background: #ffffff;">
-                        <h3 style="margin: 0 0 6px 0; color: #0F172A;">#{i} {r['workflow_name']}</h3>
-                        <div style="background: #FFF7ED; border-left: 4px solid #F97316; padding: 8px 12px; border-radius: 4px; margin-bottom: 10px;">
-                            <b style="color: #C2410C;">🎯 Problem It Solves:</b>
-                            <span> {r['problem_it_solves']}</span>
-                        </div>
-                        <p style="margin: 0 0 10px 0; color: #475569; font-size: 0.95em;">
-                            <b>Overall Score:</b> {r['overall_score']} / 10 ({r['rating_label']}) | 
-                            <b>Practical Use in Daily Life:</b> {r['daily_life_practicality_score']} / 10 ({r['daily_life_use_frequency']}) | 
-                            <b>Confidence:</b> {r['confidence']}% | 
-                            <b>Cost:</b> {r['cost']} | 
-                            <b>Complexity:</b> {r['complexity']} | 
-                            <b>Integrations:</b> {', '.join(r['integrations'])}
-                        </p>
-                        <p style="margin: 0 0 10px 0; background: #F0FDF4; border-left: 4px solid #22C55E; padding: 8px 12px; border-radius: 4px; color: #166534;">
-                            💡 <b>Why Recommended:</b> {r['why_recommended']}
-                        </p>
-                        <div style="display: flex; gap: 20px; margin-top: 10px;">
-                            <div style="flex: 1;">
-                                <b style="color: #166534;">✅ Strengths:</b>
-                                <ul>{"".join([f"<li>{s}</li>" for s in r['strengths']])}</ul>
-                            </div>
-                            <div style="flex: 1;">
-                                <b style="color: #991B1B;">⚠️ Considerations:</b>
-                                <ul>{"".join([f"<li>{w}</li>" for w in r['weaknesses']])}</ul>
-                            </div>
-                        </div>
-                        <a href="{r['original_url']}" target="_blank" style="text-decoration: none; font-weight: bold; color: #EA4C89;">🔗 Open Template on n8n.io &rarr;</a>
-                    </div>
-                    """, unsafe_allow_html=True)
+                with st.container(border=True):
+                    plain(f"#{i} {r['workflow_name']}")
+                    plain(r['problem_it_solves'])
+                    plain(f"Overall: {r['overall_score']}/10 ({r['rating_label']}) | Daily practicality: {r['daily_life_practicality_score']}/10 ({r['daily_life_use_frequency']})")
+                    plain(f"Confidence: {r['confidence']}% | Cost: {r['cost']} | Complexity: {r['complexity']}")
+                    plain("Integrations: " + ', '.join(r['integrations']))
+                    st.markdown("**Why recommended**")
+                    plain(r['why_recommended'])
+                    st.markdown("**Strengths**")
+                    for strength in r['strengths']:
+                        plain(strength)
+                    st.markdown("**Considerations**")
+                    for weakness in r['weaknesses']:
+                        plain(weakness)
+                    source_link(r['original_url'])
         else:
             st.warning("No matching workflows found for this specific query. Try relaxing constraints.")
 
 # TAB 7: DUPLICATE INTELLIGENCE
-with tabs[7]:
+if section == "Duplicate Intelligence":
     st.subheader("Multi-Layer Duplicate & Variant Intelligence")
     st.write("Identifies exact structural duplicates, near-duplicates, and creative variants across the template catalog using graph hashing and similarity layers.")
     
