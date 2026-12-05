@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python" alt="Python 3.11+">
-  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License MIT">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT license for HSL-owned software"></a>
   <img src="https://img.shields.io/github/stars/harryin09-labs/n8n-workflow-ranker?style=for-the-badge&logo=github" alt="Stars">
   <img src="https://img.shields.io/badge/n8n-Workflow%20Intelligence-orange?style=for-the-badge&logo=n8n" alt="n8n">
   <img src="https://img.shields.io/github/repo-size/harryin09-labs/n8n-workflow-ranker?style=for-the-badge" alt="Repo Size">
@@ -22,10 +22,7 @@
 
 ---
 
-<p align="center">
-  <b>⬇️ See it in action — the live dashboard: metrics, leaderboards, and filtering</b><br><br>
-  <img src="docs/dashboard_demo.gif" alt="Streamlit dashboard demo: overview metrics, Hidden Gems leaderboard, Top AI Agents, and Beginner workflow filtering" width="85%">
-</p>
+**Try the dashboard with original synthetic examples:** see [Quick Demo](#-quick-demo). The previous recording has been withdrawn pending a synthetic-data capture.
 
 ---
 
@@ -67,20 +64,17 @@ This project solves:
 
 ## ⚡ Quick Demo
 
-Get started and see ranking results in under 60 seconds:
+Explore eight fictional workflows without crawling the live catalog or calling an LLM. Install dependencies first, then use a new, isolated database:
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Run the pipeline on 5 sample workflows
-python -m agents.supervisor --limit 5
-
-# 3. Launch the interactive dashboard
-streamlit run dashboard/app.py
+python -m pip install -r requirements.txt
+python -m demo.seed --database data/hsl_demo.db
+DATABASE_PATH=data/hsl_demo.db streamlit run dashboard/app.py
 ```
 
-> **No external services needed.** The default config runs fully offline with deterministic scoring. Works out of the box.
+Windows PowerShell: set `$env:DATABASE_PATH = "data/hsl_demo.db"` before running Streamlit. The seed command refuses existing files. Use a new filename for repeat runs. Demo identities, popularity and workflow content are fictional; scores are calculated by the existing engine, not evidence of real-world savings. Links use reserved `example.invalid` placeholders.
+
+Live discovery (`python -m agents.supervisor --limit 5`) requires network access and appropriate rights to access and process the source catalog. It is separate from the offline demo.
 
 ---
 
@@ -257,7 +251,9 @@ uvicorn api.app:app --reload --port 8000
 
 ## 🤝 Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance. Original HSL-owned software and documentation are licensed under the [MIT License](LICENSE). Third-party catalog data, workflow content and other materials are excluded from that grant; see [third-party notices](THIRD_PARTY_NOTICES.md).
+
+[Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ---
 

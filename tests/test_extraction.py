@@ -9,13 +9,13 @@ from extraction.normalization import Normalizer
 
 def test_metadata_extraction(sample_excel_postgres_workflow):
     meta = MetadataExtractor.extract_metadata(sample_excel_postgres_workflow)
-    assert meta["workflow_id"] == 1
-    assert meta["title"] == "Insert Excel data to Postgres"
-    assert meta["creator_name"] == "Jan Oberhauser"
+    assert meta["workflow_id"] == 900000001
+    assert meta["title"] == "HSL Demo Spreadsheet Inventory Ledger"
+    assert meta["creator_name"] == "HSL Synthetic Creator"
     assert meta["creator_verified"] is True
     assert "Engineering" in meta["categories"]
     assert meta["views"] == 13545
-    assert meta["canonical_url"] == "https://n8n.io/workflows/1-insert-excel-data-to-postgres/"
+    assert meta["canonical_url"] == "https://n8n.io/workflows/900000001-hsl-demo-spreadsheet-inventory-ledger/"
 
 
 def test_workflow_graph_extraction(sample_ai_rag_workflow):

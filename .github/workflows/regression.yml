@@ -1,0 +1,29 @@
+name: Regression tests
+on:
+  push:
+    branches:
+      - upgrade/hsl-phase-1-foundation
+  pull_request:
+    branches:
+      - master
+permissions:
+  contents: read
+jobs:
+  pytest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run regression suite
+        run: python -m pytest -v

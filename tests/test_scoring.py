@@ -90,8 +90,8 @@ def test_scoring_engine_12_dimensions():
     """Test 12-dimension deterministic scoring engine."""
     wf = {
         "workflow_id": 1,
-        "title": "Insert Excel data to Postgres",
-        "description": "Read XLS from file, convert to JSON, and insert into Postgres table.",
+        "title": "HSL Demo Spreadsheet Inventory Ledger",
+        "description": "Transform fictional inventory rows and store them in a local database.",
         "node_count": 3,
         "connection_count": 2,
         "integrations": ["postgres", "readBinaryFile", "spreadsheetFile"],

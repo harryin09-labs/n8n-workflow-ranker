@@ -23,4 +23,4 @@ We love community contributions! Whether you're fixing a bug, adding a new scori
 
 ---
 
-*By contributing, you agree that your contributions will be licensed under the project's license (to be added).*
+**Licensing:** Submit only contributions you have the right to license under the [MIT License](LICENSE). Identify third-party material and its license or permission separately; see [third-party notices](THIRD_PARTY_NOTICES.md).
