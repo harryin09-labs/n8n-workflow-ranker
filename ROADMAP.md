@@ -1,13 +1,36 @@
-# HSL product roadmap
+# HSL Premium Upgrade Plan V2.0
 
-Planned work; items are not release commitments.
+Approved 5 December 2026. This is the reusable HSL repository presentation standard, applied here to n8n Workflow Ranker. Targets are aspirational, not release commitments or guaranteed popularity.
 
-- [ ] Phase 1: Repository foundation, licensing decision and review.
-- [ ] Phase 2: HSL brand assets and social preview.
-- [ ] Phase 3: Product-oriented README and verified onboarding.
-- [ ] Phase 4: Dashboard accessibility, navigation, themes and UX fixes.
-- [ ] Phase 5: Static showcase with sanitized example data.
-- [ ] Phase 6: CI, regression checks and security validation.
-- [ ] Phase 7: Verified versioned release.
+## Delivery roadmap
 
-Repository description and topics will be updated separately after review because they are repository-wide settings, not branch changes.
+- [x] Phase 1A — Foundation: security policy, changelog, contribution guidance, issue and PR templates.
+- [x] Phase 1B — Licensing and regression: MIT for HSL-owned material, third-party exclusions, Python 3.11/3.12 CI.
+- [ ] Phase 1C — Final verification: four regression jobs passed on 1c37d4cbfc2415f5e6ca85d93ca5de281f61f87a (17 tests each); recheck final roadmap revision, confirm licensing authority and third-party redistribution rights, confirm security contact, review PR and obtain merge approval.
+- [ ] Phase 2 — Brand identity: HSL logo, theme-adaptive hero banners, consistent palette, concise tagline, accessible assets and 1280 x 640 social preview.
+- [ ] Phase 3 — Product storytelling README: project name, what it does, who it helps, one-line use cases, main problem, why it exists, solution, practical benefit, trigger / runtime / processing (AI optional where applicable) / result, visual architecture, tools used, verified quick start, screenshots, FAQ and documentation.
+- [ ] Phase 4 — Dashboard UI/UX: responsive navigation and cards, light/dark/system preferences, accessible contrast and keyboard controls, search, filters, pagination, safe rendering, charts, actionable empty states and performance.
+- [ ] Phase 5 — Product showcase: static landing page, sanitized sample data, before/after comparison, demo, screenshots, FAQ, interactive ROI calculator with editable assumptions; no secrets or unlicensed content.
+- [ ] Phase 6 — Evidence and quality: reproducible time/cost benchmarks, baseline versus assisted evaluation, methodology and environment, daily/weekly savings, uncertainty, CI, security, accessibility, links and responsive checks.
+- [ ] Phase 7 — Release and launch: verified versioned release, changelog, short product trailer, platform-specific launch captions and relevant hashtags, GitHub topics and social preview; no guaranteed virality.
+- [ ] Phase 8 — Final audit: reassess repository, dashboard, documentation, accessibility, benchmark evidence and shareability; aspirational score 98/100 using a documented rubric.
+
+## Reusable HSL presentation standard
+
+Every repository should communicate in seconds:
+
+1. **Project identity:** name, memorable one-liner, what it does and who benefits.
+2. **Problem and outcome:** main problem, cause, solution and user benefit in short, concrete lines.
+3. **Use cases:** audience-specific one-line practical examples.
+4. **How it works:** trigger, runtime, processing/AI role and final result; include a visual diagram where useful.
+5. **Tools:** accurate stack and deployment prerequisites.
+6. **Measurable value:** time or money per day/week, only as measured evidence or clearly labeled estimates with assumptions. Never invent results, imply guaranteed savings or equate test runtime with user savings.
+7. **Presentation:** consistent HSL identity, accessible light/dark visuals, authentic screenshots, concise navigation, clear setup and links, mobile-friendly showcase.
+8. **Promotion:** accurate launch captions and relevant hashtags in a separate launch kit; use GitHub topics for discovery, avoid keyword stuffing.
+9. **Trust:** appropriate licensing and third-party notices, security reporting, regression tests, versioned releases and evidence-backed claims.
+
+## Change controls
+
+Preserve existing functionality, use isolated branches, review diffs and tests before merging, avoid exposing credentials, and verify external content rights. Repository-wide metadata, social preview and branch protection are separate settings; update after review. Do not publish releases or claim benchmarks before verification. Keep PR #1 unmerged until its gates pass.
+
+Regression evidence: [branch run](https://github.com/harryin09-labs/n8n-workflow-ranker/actions/runs/47501777031) and [PR run](https://github.com/harryin09-labs/n8n-workflow-ranker/actions/runs/47501777231).
