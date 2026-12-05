@@ -11,4 +11,7 @@ This file records noteworthy changes. No public versioned release has been publi
 - Added the MIT license for HSL-owned software and clarified third-party exclusions.
 - Added a read-only regression workflow for Python 3.11 and 3.12.
 
-No runtime behavior changes are included in this foundation update.
+- Removed the bundled external catalog snapshot and unverified dashboard recording from the proposed tree.
+- Added original synthetic fixtures, isolated offline demo seeding and smoke tests.
+
+Core production discovery, scoring and dashboard behavior are unchanged.

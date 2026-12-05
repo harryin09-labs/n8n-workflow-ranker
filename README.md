@@ -22,10 +22,7 @@
 
 ---
 
-<p align="center">
-  <b>⬇️ See it in action — the live dashboard: metrics, leaderboards, and filtering</b><br><br>
-  <img src="docs/dashboard_demo.gif" alt="Streamlit dashboard demo: overview metrics, Hidden Gems leaderboard, Top AI Agents, and Beginner workflow filtering" width="85%">
-</p>
+**Try the dashboard with original synthetic examples:** see [Quick Demo](#-quick-demo). The previous recording has been withdrawn pending a synthetic-data capture.
 
 ---
 
@@ -67,20 +64,17 @@ This project solves:
 
 ## ⚡ Quick Demo
 
-Get started and see ranking results in under 60 seconds:
+Explore eight fictional workflows without crawling the live catalog or calling an LLM. Install dependencies first, then use a new, isolated database:
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Run the pipeline on 5 sample workflows
-python -m agents.supervisor --limit 5
-
-# 3. Launch the interactive dashboard
-streamlit run dashboard/app.py
+python -m pip install -r requirements.txt
+python -m demo.seed --database data/hsl_demo.db
+DATABASE_PATH=data/hsl_demo.db streamlit run dashboard/app.py
 ```
 
-> **No external services needed.** The default config runs fully offline with deterministic scoring. Works out of the box.
+Windows PowerShell: set `$env:DATABASE_PATH = "data/hsl_demo.db"` before running Streamlit. The seed command refuses existing files. Use a new filename for repeat runs. Demo identities, popularity and workflow content are fictional; scores are calculated by the existing engine, not evidence of real-world savings. Links use reserved `example.invalid` placeholders.
+
+Live discovery (`python -m agents.supervisor --limit 5`) requires network access and appropriate rights to access and process the source catalog. It is separate from the offline demo.
 
 ---
 

@@ -33,3 +33,7 @@ The discovery implementation already fetches a remote sitemap and search endpoin
 - Review final diff and obtain merge approval; keep PR #1 draft.
 
 No asset deletions, runtime changes, external crawling, history rewriting, security settings changes or merge are authorized by this proposal alone.
+
+## Phase 1F implementation
+
+Reference scan of tracked nonempty text files found no runtime dependency on the bundled sitemap. The old snapshot and GIF are removed from the proposed tree; README uses an offline demo, and capture output is local/ignored. Original fixtures replace named creator metadata and catalog-specific test identifiers. Eight synthetic records are scored by the existing extractor, analyst, scorer and ranking agents in a new database. No live crawling, source-engine changes or history rewrite. CI and owner gates remain to be verified.

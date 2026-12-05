@@ -5,7 +5,7 @@ Capture a GIF of the Streamlit dashboard demo:
   3. Leaderboards -> Top AI Agents
   4. Workflow Explorer + complexity filter BEGINNER
   5. Hidden Gems tab
-Assembles docs/dashboard_demo.gif
+Assembles an ignored local capture; review every frame before publication.
 """
 import time
 from pathlib import Path
@@ -13,8 +13,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
-OUT = Path(r"G:\n8n-workflow-ranker\docs")
-OUT.mkdir(exist_ok=True)
+OUT = Path("data/exports")
+OUT.mkdir(parents=True, exist_ok=True)
 shots = []
 
 # --- JS helpers -------------------------------------------------------------
