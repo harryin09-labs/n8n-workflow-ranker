@@ -2,6 +2,7 @@ name: Regression tests
 on:
   push:
     branches:
+      - master
       - 'upgrade/hsl-*'
   pull_request:
     branches:

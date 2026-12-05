@@ -9,7 +9,7 @@ NS = "{http://www.w3.org/2000/svg}"
 
 def test_static_brand_assets():
     paths = sorted((ROOT / "assets").rglob("*.svg"))
-    assert len(paths) == 8
+    assert len(paths) == 12
     for path in paths:
         root = ET.parse(path).getroot()
         assert root.tag == NS + "svg"
@@ -24,6 +24,9 @@ def test_static_brand_assets():
             assert path.relative_to(ROOT).as_posix() in readme
     assert "prefers-color-scheme: dark" in readme
     assert "prefers-color-scheme: light" in readme
+    assert readme.count("(max-width: 600px)") == 4
+    workflow = (ROOT / ".github/workflows/regression.yml").read_text(encoding="utf-8")
+    assert "push:\n    branches:\n      - master" in workflow
 
 
 def test_social_preview():

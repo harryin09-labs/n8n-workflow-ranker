@@ -1,6 +1,8 @@
 <div align="center">
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/banners/hero-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/banners/hero-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/banners/hero-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/banners/hero-light.svg">
   <img alt="HSL n8n Workflow Ranker — Stop searching. Start automating." src="assets/banners/hero-light.svg" width="100%">
@@ -107,6 +109,8 @@ Live discovery (`python -m agents.supervisor --limit 5`) requires network access
 ## How it works
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/diagrams/workflow-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/diagrams/workflow-mobile-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/workflow-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/workflow-light.svg">
   <img src="assets/diagrams/workflow-light.svg" alt="CLI trigger, authorized discovery, extraction, analysis, scoring, deduplication, ranking, SQLite and dashboard or API" width="100%">
