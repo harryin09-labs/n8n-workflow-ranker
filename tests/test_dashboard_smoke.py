@@ -21,10 +21,16 @@ def test_offline_dashboard(tmp_path, monkeypatch):
     app = Path(__file__).resolve().parents[1] / "dashboard" / "app.py"
     at = AppTest.from_file(str(app), default_timeout=30).run()
     assert not at.exception, [str(e) for e in at.exception]
-    assert len(at.tabs) == 8
+    nav = at.sidebar.radio[0]
+    assert len(nav.options) == 8
+    assert not at.text_input
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["Discovered"] == "8"
     assert metrics["Analyzed"] == "8"
+    for name in nav.options:
+        at.sidebar.radio[0].set_value(name).run()
+        assert not at.exception, (name, [str(e) for e in at.exception])
+    at.sidebar.radio[0].set_value("Workflow Explorer").run()
     search = next(w for w in at.text_input if w.label == "Search Keyword / Integration")
     search.set_value("Library Question Router").run()
     assert not at.exception, [str(e) for e in at.exception]

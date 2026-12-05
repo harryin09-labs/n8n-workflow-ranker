@@ -1,0 +1,17 @@
+# HSL dashboard design system — Phase 4B
+
+Native Streamlit widgets, system typography, HSL product title and grouped metrics. Sidebar radio selects one of eight existing sections; only that section runs on rerun. Groups of at most three KPI columns and two chart columns reduce crowding. Native theme settings remain the source of truth; custom persistent theme switching is not implemented. No forced background colors or dynamic unsafe HTML. Card links are limited to HTTPS n8n.io workflow paths; synthetic card links are not clickable. No scoring, API or schema changes.
+
+Acceptance: offline AppTest visits all eight sections, checks overview counts, exercises explorer search and blocks network connections. Browser/mobile visual QA, integration search, exports and additional security/performance tests are later milestones.
+
+## Phase 4C — Analytics
+
+Overview uses a consistent SQLite read snapshot, nine native metric cards, ID-matched discovery coverage and last stored check. Counts include all statuses; active records are separately shown. AI-scored means non-null AI score, FREE is an estimated cost class. Five category breakdowns preserve unknown labels; the histogram includes scores 0 and 10, excludes out-of-range values and warns about exclusions. Altair charts use Streamlit theme, tooltips and interactive scales; actual browser interactions and responsive behavior remain unverified. Empty and discovery-only catalogs show actionable guidance. No schema or engine changes.
+
+## Phase 4D — Explorer and rankings
+
+Parameterized literal substring search includes integration records via EXISTS; advanced filters combine with AND. Six allowlisted sorts use deterministic ID tie-breaking. Count and page rows share a read transaction. Page state resets on filter/category changes and clamps to available pages. All 27 cached ranking categories preserved. CSV/JSON downloads are current-page only; CSV protects formula-like strings and JSON preserves values. No full-catalog export, no engine/schema changes. Browser download and responsive QA remain pending.
+
+## Phase 4E — Audit and recommendation presentation
+
+Static evidence chart, base/deduction/final score reconciliation, severity guidance and node inventory. Recommendation example selection and explicit submission retain last results and identify stale inputs. Safe catalog URL helper and cautious wording for unsupported execution/cost claims. Recommendation engine remains heuristic; preferences may be soft signals. Browser QA and broader security/performance testing remain outstanding.
