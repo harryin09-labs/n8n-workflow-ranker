@@ -12,3 +12,7 @@ Before distributing third-party content, verify that you have the necessary righ
 ## Provenance review
 
 The visible production commit history contains five commits attributed to the maintainer's GitHub account. A source-marker review found no conflicting license headers in the inspected core modules. This is evidence of repository provenance, not independent legal proof of copyright ownership or permission to redistribute third-party content. The maintainer must confirm rights before merge.
+
+## Phase 1E review
+
+See [the provenance and redistribution review](docs/THIRD_PARTY_REVIEW.md) for the asset inventory, proposed synthetic replacements, source terms and acceptance gates. Exclusions are not proof of permission; unresolved rights remain a merge blocker.
