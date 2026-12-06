@@ -38,7 +38,7 @@ st.set_page_config(
     page_title="n8n Workflow Intelligence & Ranking System",
     page_icon="⚡",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 # Initialize database if needed
@@ -48,6 +48,9 @@ if st.session_state.get('hsl_initialized_db') != db_identity or not os.path.isfi
     init_db()
     st.session_state['hsl_initialized_db'] = db_identity
     st.session_state.pop('hsl_rec_result', None)
+    for prefix in ("rank", "explorer", "duplicates"):
+        for suffix in ("_current", "_signature"):
+            st.session_state.pop(prefix + suffix, None)
 
 
 # HSL workspace shell
@@ -55,7 +58,15 @@ st.sidebar.title("HSL")
 st.sidebar.caption("Harpreet Singh Lab · Workflow intelligence")
 SECTIONS = ["Overview & Metrics","Daily-Life Automations","Leaderboards & Rankings","Hidden Gems","Workflow Explorer","Workflow Detail Audit","Recommendation Engine","Duplicate Intelligence"]
 section = st.sidebar.radio("Workspace", SECTIONS, key="hsl_section")
-st.sidebar.caption("Appearance: use Streamlit's native theme settings.")
+st.sidebar.caption("Appearance: open the Streamlit menu → Settings → Theme. Native Light, Dark and system appearance are managed by Streamlit.")
+st.sidebar.toggle("Compact layout (single column)", key="hsl_compact", help="Use on narrow screens or for larger text.")
+
+
+def layout_columns(spec):
+    if st.session_state.get("hsl_compact", False):
+        return [st.container() for _ in range(spec if isinstance(spec, int) else len(spec))]
+    return st.columns(spec)
+
 st.sidebar.caption("Scores are static indicators, not execution guarantees.")
 st.title("n8n Workflow Ranker")
 st.caption("HSL · Discover, analyze, score and rank")
@@ -74,21 +85,21 @@ if section == "Overview & Metrics":
             with st.container(border=True):
                 st.metric(label, value, help=help_text)
 
-    cols = st.columns(3)
+    cols = layout_columns(3)
     metric_card(cols[0], "Discovered", f"{summary['discovered']:,}",
                 "Unique records in discovery_records.")
     metric_card(cols[1], "Analyzed", f"{summary['analyzed']:,}",
                 "Stored workflow records, including non-active statuses.")
     metric_card(cols[2], "Avg Overall Score", score_text(summary["avg_score"]),
                 "Mean stored overall score; no score when the catalog is empty.")
-    cols = st.columns(3)
+    cols = layout_columns(3)
     metric_card(cols[0], "Avg Daily-Life Score", score_text(summary["avg_daily"]),
                 "Mean stored daily-life practicality score.")
     metric_card(cols[1], "AI-scored workflows", f"{summary['ai_scored']:,}",
                 "Records with a non-null AI score; not a count of model requests.")
     metric_card(cols[2], "Estimated free", f"{summary['free']:,}",
                 "Cost class FREE; hosting and external costs may still apply.")
-    cols = st.columns(3)
+    cols = layout_columns(3)
     metric_card(cols[0], "Hidden Gems", f"{summary['gems']:,}",
                 "Hidden-gem score at least 7 out of 10.")
     metric_card(cols[1], "Active records", f"{summary['active']:,}",
@@ -120,7 +131,7 @@ if section == "Overview & Metrics":
         st.subheader("Catalog breakdown")
         items = list(distributions.items())
         for index in range(0, len(items), 2):
-            columns = st.columns(2)
+            columns = layout_columns(2)
             for column, (label, frame) in zip(columns, items[index:index + 2]):
                 with column:
                     with st.container(border=True):
@@ -132,7 +143,7 @@ if section == "Overview & Metrics":
 # TAB 2: DAILY-LIFE AUTOMATIONS
 if section == "Daily-Life Automations":
     st.subheader("🌟 Top Daily-Life Automations & Practical Workflows")
-    st.write("Ranked primarily by **Practical Use in Daily Life Score** (15% weight) — measuring genuine everyday usefulness, frequency, and time saved in normal personal or professional routines.")
+    st.write("Ranked primarily by **Practical Use in Daily Life Score** (15% weight) — estimating everyday usefulness, frequency, and potential time savings in normal personal or professional routines.")
     
     daily_life_count = fetch_one(
         "SELECT COUNT(*) as total FROM workflows WHERE status = 'active'"
@@ -171,10 +182,10 @@ if section == "Daily-Life Automations":
 # TAB 3: HIDDEN GEMS — specially curated high-quality low-visibility workflows
 if section == "Hidden Gems":
     st.subheader("💎 Hidden Gems — Underappreciated, High-Quality Workflows")
-    st.write("These workflows score well across all quality dimensions but have **low visibility** — perfect for discovering valuable automations the community hasn't widely adopted yet.")
+    st.write("Candidates with high stored hidden-gem scores; review their quality and visibility evidence before use.")
     
     gem_count = fetch_one("SELECT COUNT(*) as cnt FROM workflows WHERE hidden_gem_score >= 7.0 AND status = 'active'")["cnt"]
-    st.info(f"**{gem_count} Hidden Gems** identified across the catalog, picked by a combined score of quality vs. view count.")
+    st.info(f"{gem_count} active hidden-gem candidates, based on stored heuristic scores.")
     
     gem_pages = max(1, (gem_count + 24) // 25)
     gem_page = st.number_input("Page", 1, int(max(gem_pages, 1)), 1, key="gem_page")
@@ -214,7 +225,7 @@ def render_page(loader, prefix, signature, size):
         st.session_state[signature_key] = signature
     total, page, pages, rows = loader(st.session_state.get(state_key, 1))
     st.session_state[state_key] = page
-    left, center, right = st.columns(3)
+    left, center, right = layout_columns(3)
     if left.button("Previous", key=prefix+"_prev", disabled=page <= 1):
         st.session_state[state_key] = page - 1
         st.rerun()
@@ -225,7 +236,7 @@ def render_page(loader, prefix, signature, size):
     if rows:
         st.caption(f"Showing {(page-1)*size+1:,}–{(page-1)*size+len(rows):,} of {total:,}")
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
-        a, b = st.columns(2)
+        a, b = layout_columns(2)
         a.download_button("Download page CSV", export_rows(rows, "csv"),
                           file_name=prefix+".csv", mime="text/csv", key=prefix+"_csv")
         b.download_button("Download page JSON", export_rows(rows, "json"),
@@ -252,18 +263,18 @@ if section == "Workflow Explorer":
     st.caption("Search titles, descriptions, problems and recorded integration names. Filters combine with AND.")
     search_kw = st.text_input("Search Keyword / Integration", "", max_chars=200)
     integration = st.text_input("Integration filter", "", max_chars=200, help="Match a recorded integration name.")
-    a, b = st.columns(2)
+    a, b = layout_columns(2)
     comp = a.selectbox("Complexity", ["ALL", "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"])
     cost = b.selectbox("Cost Class", ["ALL", "FREE", "MOSTLY_FREE", "LOW_COST", "PAID", "EXPENSIVE", "UNKNOWN"])
     with st.expander("Advanced filters", expanded=False):
-        a, b = st.columns(2)
+        a, b = layout_columns(2)
         min_s = a.slider("Min Overall Score", 0.0, 10.0, 0.0, 0.1)
         min_daily = b.slider("Min Daily-Life Score", 0.0, 10.0, 0.0, 0.1)
-        a, b = st.columns(2)
+        a, b = layout_columns(2)
         risk = a.selectbox("Static security risk", ["ALL", "LOW", "MEDIUM", "HIGH", "CRITICAL"])
         status = b.selectbox("Record status", ["ALL", "active", "possibly_removed", "removed"])
         ai = st.checkbox("AI-scored only")
-    a, b = st.columns(2)
+    a, b = layout_columns(2)
     sort = a.selectbox("Sort by", list(SORTS))
     size = b.selectbox("Results per page", [10, 25, 50, 100], index=1, key="explorer_size")
     filters = dict(keyword=search_kw, integration=integration, complexity=comp, cost=cost,
@@ -300,9 +311,9 @@ if section == "Workflow Detail Audit":
             source_link(wf['canonical_url'])
 
         # Top Badges Summary
-        m1, m2, m3 = st.columns(3)
-        m4, m5, m6 = st.columns(3)
-        m7, _, _ = st.columns(3)
+        m1, m2, m3 = layout_columns(3)
+        m4, m5, m6 = layout_columns(3)
+        m7, _, _ = layout_columns(3)
         m1.metric("Overall Score", f"{wf['overall_score']:.2f} / 10")
         m1.text(wf["rating_label"])
         m2.metric("Daily Practicality", f"{wf.get('daily_life_practicality_score') or 0.0:.1f} / 10")
@@ -339,7 +350,7 @@ if section == "Workflow Detail Audit":
         else:
             st.info("No score evidence recorded for this workflow.")
         st.write("#### Score reconciliation")
-        a, b, c = st.columns(3)
+        a, b, c = layout_columns(3)
         a.metric("Base score", f"{wf['base_score']:.2f}")
         b.metric("Recorded deductions", f"{sum(p['penalty_amount'] for p in penalties):.2f}")
         c.metric("Final stored score", f"{wf['overall_score']:.2f}")
@@ -368,7 +379,7 @@ if section == "Workflow Detail Audit":
         st.write("#### 🧩 Workflow Topology & Integrations")
         plain(f"Integrations ({len(integrations)}): {', '.join([i['integration_name'] for i in integrations]) or 'None'}")
         
-        a, b, c = st.columns(3)
+        a, b, c = layout_columns(3)
         a.metric("Recorded nodes", len(nodes))
         b.metric("Trigger nodes", sum(bool(n["is_trigger"]) for n in nodes))
         c.metric("AI nodes", sum(bool(n["is_ai"]) for n in nodes))
@@ -435,7 +446,7 @@ if section == "Recommendation Engine":
                 with st.container(border=True):
                     plain(f"#{i} {r['workflow_name']}")
                     plain(r['problem_it_solves'])
-                    a, b, c = st.columns(3)
+                    a, b, c = layout_columns(3)
                     a.metric("Overall", f"{r['overall_score']}/10")
                     b.metric("Daily practicality", f"{r['daily_life_practicality_score']}/10")
                     c.metric("Confidence", f"{r['confidence']}%")

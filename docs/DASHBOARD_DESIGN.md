@@ -19,3 +19,11 @@ Static evidence chart, base/deduction/final score reconciliation, severity guida
 ## Phase 4F — Performance and security
 
 Recommendation candidate and integration retrieval uses one transaction and at most two SELECTs, retaining the original match scoring and result schema; query text is no longer logged by the engine. Audit selector capped at 100 matches with title/ID search; audit detail uses one transaction. Duplicate relationships paginated. Database initialization is scoped to session/path and recommendation state clears on database switch. UI inputs bounded and result clearing available. CSV formula mitigation includes full-width prefixes. No schema/dependency changes. This is structural optimization, not a measured latency or RAM benchmark; catalog scanning, per-workflow detail size and browser QA remain limitations.
+
+## Phase 4G — Acceptance and visual verification
+
+Native Streamlit appearance remains the theme source of truth; no custom persistent selector or forced CSS. Sidebar uses auto expansion. Compact layout toggle stacks column groups into single-column native containers for narrow screens; session preference only. Final tests exercise all 27 ranking selectors, all eight compact workspaces, empty search, recommendation submit/clear, export serialization and stricter canonical catalog URLs. Browser testing is separate from AppTest.
+
+### Manual visual acceptance
+
+Seed a fresh synthetic database using README Quick demo. Open the actual app in a browser at desktop (1440x900) and mobile (390x844) widths. Use the Streamlit settings menu to check available light/dark/system appearance; reload and verify native preference behavior. Toggle compact layout, navigate every workspace, test charts, search, pagination and downloads. Capture screenshots of overview, explorer and audit in both themes; ensure no real catalog data or credentials appear. Do not claim browser or persistent-theme verification from automated AppTest alone.

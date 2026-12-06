@@ -2,6 +2,7 @@
 import altair as alt
 import pandas as pd
 from urllib.parse import urlsplit
+import re
 
 
 def safe_catalog_url(value):
@@ -9,7 +10,8 @@ def safe_catalog_url(value):
     try:
         p = urlsplit(url)
         if (p.scheme == "https" and p.netloc == "n8n.io"
-                and p.path.startswith("/workflows/")
+                and re.fullmatch(r"/workflows/[A-Za-z0-9][A-Za-z0-9-]*/?", p.path)
+                and not p.query and not p.fragment
                 and not any(ord(c) < 33 for c in url)
                 and "\\" not in url):
             return url
