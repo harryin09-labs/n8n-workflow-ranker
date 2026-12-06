@@ -14,11 +14,11 @@ if ROOT_DIR not in sys.path:
 import streamlit as st
 import pandas as pd
 import json
-from database.db import fetch_all, fetch_one, init_db
+from database.db import fetch_all, fetch_one, init_db, get_db_path
+from dashboard.bounded import audit_choices, audit_snapshot, duplicate_page
 from dashboard.analytics import catalog_snapshot, category_chart, score_chart
 from dashboard.explorer import RANKINGS, SORTS, explorer_page, leaderboard_page, export_rows
 from agents.recommendation import RecommendationEngine
-from agents.ranking import RankingAgent
 
 from dashboard.audit import safe_catalog_url, evidence_chart, cautious_claim
 
@@ -42,10 +42,13 @@ st.set_page_config(
 )
 
 # Initialize database if needed
-init_db()
+# Initialize once per session/database path; no shared global cache.
+db_identity = os.path.realpath(get_db_path())
+if st.session_state.get('hsl_initialized_db') != db_identity or not os.path.isfile(db_identity):
+    init_db()
+    st.session_state['hsl_initialized_db'] = db_identity
+    st.session_state.pop('hsl_rec_result', None)
 
-rec_engine = RecommendationEngine()
-ranking_agent = RankingAgent()
 
 # HSL workspace shell
 st.sidebar.title("HSL")
@@ -247,8 +250,8 @@ if section == "Leaderboards & Rankings":
 if section == "Workflow Explorer":
     st.subheader("Explore workflows")
     st.caption("Search titles, descriptions, problems and recorded integration names. Filters combine with AND.")
-    search_kw = st.text_input("Search Keyword / Integration", "")
-    integration = st.text_input("Integration filter", "", help="Match a recorded integration name.")
+    search_kw = st.text_input("Search Keyword / Integration", "", max_chars=200)
+    integration = st.text_input("Integration filter", "", max_chars=200, help="Match a recorded integration name.")
     a, b = st.columns(2)
     comp = a.selectbox("Complexity", ["ALL", "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"])
     cost = b.selectbox("Cost Class", ["ALL", "FREE", "MOSTLY_FREE", "LOW_COST", "PAID", "EXPENSIVE", "UNKNOWN"])
@@ -273,19 +276,20 @@ if section == "Workflow Explorer":
 if section == "Workflow Detail Audit":
     st.subheader("Comprehensive Workflow Audit & Deep Dive")
     
-    all_workflows = fetch_all("SELECT workflow_id, title, overall_score FROM workflows ORDER BY overall_score DESC")
+    audit_query = st.text_input("Find workflow by title or ID", max_chars=200)
+    total_choices, all_workflows = audit_choices(audit_query)
+    st.caption(f"Showing {len(all_workflows)} of {total_choices:,} matches (maximum 100). Refine search to find other records.")
     
     if all_workflows:
         wf_choices = {f"#{w['workflow_id']} - {w['title']} ({w['overall_score']:.2f} ⭐)": w["workflow_id"] for w in all_workflows}
         selected_key = st.selectbox("Select Workflow to Audit:", options=list(wf_choices.keys()))
         selected_id = wf_choices[selected_key]
         
-        wf = fetch_one("SELECT * FROM workflows WHERE workflow_id = ?", (selected_id,))
-        nodes = fetch_all("SELECT * FROM workflow_nodes WHERE workflow_id = ?", (selected_id,))
-        integrations = fetch_all("SELECT * FROM workflow_integrations WHERE workflow_id = ?", (selected_id,))
-        evidence = fetch_all("SELECT * FROM score_evidence WHERE workflow_id = ? ORDER BY weight DESC", (selected_id,))
-        penalties = fetch_all("SELECT * FROM penalties WHERE workflow_id = ?", (selected_id,))
-        sec_findings = fetch_all("SELECT * FROM security_findings WHERE workflow_id = ?", (selected_id,))
+        snapshot = audit_snapshot(selected_id)
+        if snapshot is None:
+            st.info("Workflow no longer exists. Refresh your selection.")
+            st.stop()
+        wf, nodes, integrations, evidence, penalties, sec_findings = snapshot
 
         # Top Mandatory Summary Box
         with st.container(border=True):
@@ -407,20 +411,23 @@ if section == "Recommendation Engine":
     example = st.selectbox("Example goals", example_queries)
     if st.button("Use example", key="rec_example"):
         st.session_state[query_key] = example
-    user_q = st.text_input("Enter your automation goal or question:", key=query_key)
+    user_q = st.text_input("Enter your automation goal or question:", key=query_key, max_chars=500)
     limit = st.selectbox("Number of recommendations", [3, 5, 10], index=1)
     if st.button("Get Evidence-Backed Recommendations 🚀", type="primary"):
         if user_q.strip():
-            st.session_state["hsl_rec_result"] = (user_q.strip(), limit, rec_engine.recommend(user_q.strip(), limit=limit))
+            st.session_state["hsl_rec_result"] = (user_q.strip(), limit, RecommendationEngine().recommend(user_q.strip(), limit=limit))
         else:
             st.session_state.pop("hsl_rec_result", None)
             st.warning("Enter an automation goal first.")
+    if st.button("Clear results", key="rec_clear"):
+        st.session_state.pop("hsl_rec_result", None)
     result = st.session_state.get("hsl_rec_result")
     if result:
         submitted_q, submitted_limit, recs = result
         if submitted_q != user_q.strip() or submitted_limit != limit:
             st.info("Inputs changed. Submit to refresh the displayed results.")
         st.subheader("Top recommendations")
+        st.caption("Results reflect the catalog at submission time. Submit again to refresh.")
         plain(submitted_q)
         
         if recs:
@@ -452,27 +459,6 @@ if section == "Duplicate Intelligence":
     st.subheader("Multi-Layer Duplicate & Variant Intelligence")
     st.write("Identifies exact structural duplicates, near-duplicates, and creative variants across the template catalog using graph hashing and similarity layers.")
     
-    dup_rows = fetch_all(
-        """
-        SELECT d.duplicate_type, d.similarity_score, d.similarity_reason,
-               w1.workflow_id as id1, w1.title as title1, w1.overall_score as score1,
-               w2.workflow_id as id2, w2.title as title2, w2.overall_score as score2
-        FROM duplicates d
-        JOIN workflows w1 ON d.workflow_id = w1.workflow_id
-        JOIN workflows w2 ON d.duplicate_of_id = w2.workflow_id
-        ORDER BY d.similarity_score DESC
-        """
-    )
-    
-    if dup_rows:
-        st.write(f"Detected **{len(dup_rows)}** duplicate / variant relationships:")
-        d_table = pd.DataFrame([{
-            "Type": r["duplicate_type"],
-            "Similarity": f"{r['similarity_score']*100:.0f}%",
-            "Template A": f"#{r['id1']} {r['title1']} ({r['score1']:.1f}⭐)",
-            "Template B": f"#{r['id2']} {r['title2']} ({r['score2']:.1f}⭐)",
-            "Reason": r["similarity_reason"]
-        } for r in dup_rows])
-        st.dataframe(d_table, use_container_width=True, hide_index=True)
-    else:
-        st.info("No duplicates detected in the current workflow batch.")
+    size = st.selectbox("Results per page", [10, 25, 50, 100], index=1, key="dup_size")
+    if not render_page(lambda page: duplicate_page(page, size), "duplicates", (size,), size):
+        st.info("No duplicate or variant relationships recorded.")

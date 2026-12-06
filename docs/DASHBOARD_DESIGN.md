@@ -15,3 +15,7 @@ Parameterized literal substring search includes integration records via EXISTS; 
 ## Phase 4E — Audit and recommendation presentation
 
 Static evidence chart, base/deduction/final score reconciliation, severity guidance and node inventory. Recommendation example selection and explicit submission retain last results and identify stale inputs. Safe catalog URL helper and cautious wording for unsupported execution/cost claims. Recommendation engine remains heuristic; preferences may be soft signals. Browser QA and broader security/performance testing remain outstanding.
+
+## Phase 4F — Performance and security
+
+Recommendation candidate and integration retrieval uses one transaction and at most two SELECTs, retaining the original match scoring and result schema; query text is no longer logged by the engine. Audit selector capped at 100 matches with title/ID search; audit detail uses one transaction. Duplicate relationships paginated. Database initialization is scoped to session/path and recommendation state clears on database switch. UI inputs bounded and result clearing available. CSV formula mitigation includes full-width prefixes. No schema/dependency changes. This is structural optimization, not a measured latency or RAM benchmark; catalog scanning, per-workflow detail size and browser QA remain limitations.

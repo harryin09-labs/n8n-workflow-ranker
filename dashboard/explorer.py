@@ -124,7 +124,7 @@ def export_rows(rows, fmt):
     writer.writeheader()
     for row in rows:
         writer.writerow({k: "'" + v if isinstance(v, str) and
-                         (v.lstrip().startswith(("=", "+", "-", "@")) or
+                         (v.lstrip().startswith(("=", "+", "-", "@", "＝", "＋", "－", "＠")) or
                           v.startswith(("\t", "\r", "\n"))) else v
                          for k, v in row.items()})
     return stream.getvalue().encode("utf-8-sig")

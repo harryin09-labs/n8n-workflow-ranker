@@ -5,7 +5,7 @@ Recommendation Engine: Answers natural language and structured automation querie
 import re
 import logging
 from typing import List, Dict, Any, Optional
-from database.db import fetch_all, fetch_one
+from database.db import get_db
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +64,7 @@ class RecommendationEngine:
         Evaluates query, queries database with multi-factor scoring, and formats evidence-based recommendations.
         """
         intent = self.parse_query_intent(query)
-        logger.info(f"Parsed intent for query '{query}': {intent}")
+        logger.info("Recommendation requested")
 
         # Fetch candidate workflows
         sql = """
@@ -92,15 +92,24 @@ class RecommendationEngine:
         else:
             sql += " ORDER BY w.overall_score DESC, w.confidence_score DESC"
 
-        candidates = fetch_all(sql, tuple(params))
+        # Fetch candidates and integrations in one consistent read transaction.
+        with get_db() as conn:
+            conn.execute("BEGIN")
+            candidates = [dict(row) for row in conn.execute(sql, params)]
+            integration_map = {}
+            if candidates:
+                ids = {c["workflow_id"] for c in candidates}
+                for row in conn.execute("""SELECT i.workflow_id, i.integration_normalized
+                    FROM workflow_integrations i JOIN workflows w ON w.workflow_id=i.workflow_id
+                    WHERE w.status='active' ORDER BY i.workflow_id, i.id"""):
+                    if row["workflow_id"] in ids:
+                        integration_map.setdefault(row["workflow_id"], []).append(row["integration_normalized"].lower())
         
         # Score and filter candidates based on integrations and keywords
         scored_candidates = []
         for c in candidates:
             wf_id = c["workflow_id"]
-            # Fetch integrations
-            integ_rows = fetch_all("SELECT integration_normalized FROM workflow_integrations WHERE workflow_id = ?", (wf_id,))
-            integrations = [r["integration_normalized"].lower() for r in integ_rows]
+            integrations = integration_map.get(wf_id, [])
             
             # Check exclusions
             if any(excl in " ".join(integrations) for excl in intent["excluded_integrations"]):
