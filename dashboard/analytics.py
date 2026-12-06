@@ -64,20 +64,22 @@ def catalog_snapshot(db_path=None):
 
 
 def category_chart(frame, label):
-    return (alt.Chart(frame).mark_bar(cornerRadiusEnd=4).encode(
-        y=alt.Y("category:N", title=None, sort="-x"),
-        x=alt.X("count:Q", title="Workflows", axis=alt.Axis(tickMinStep=1)),
+    return (alt.Chart(frame).mark_bar(orient="horizontal", cornerRadiusEnd=4, size=19).encode(
+        y=alt.Y("category:N", title=None, sort="-x", axis=alt.Axis(labelLimit=180)),
+        x2=alt.X2(datum=0),
+        x=alt.X("count:Q", title="Workflows", axis=alt.Axis(tickMinStep=1), scale=alt.Scale(zero=True)),
         tooltip=[alt.Tooltip("category:N", title=label),
                  alt.Tooltip("count:Q", title="Workflows", format=",d")],
-    ).properties(height=max(180, 31 * len(frame))).interactive(bind_y=False))
+    ).properties(height=max(180, 31 * len(frame))))
 
 
 def score_chart(frame):
-    return (alt.Chart(frame).mark_bar(cornerRadiusEnd=3).encode(
+    return (alt.Chart(frame).mark_bar(orient="vertical", cornerRadiusEnd=3).encode(
         x=alt.X("lower:Q", title="Overall score / 10",
                 scale=alt.Scale(domain=[0, 10]), axis=alt.Axis(tickMinStep=1)),
         x2="upper:Q",
-        y=alt.Y("count:Q", title="Workflows", axis=alt.Axis(tickMinStep=1)),
+        y2=alt.Y2(datum=0),
+        y=alt.Y("count:Q", title="Workflows", axis=alt.Axis(tickMinStep=1), scale=alt.Scale(zero=True)),
         tooltip=[alt.Tooltip("range:N", title="Score band"),
                  alt.Tooltip("count:Q", title="Workflows", format=",d")],
-    ).properties(height=260).interactive(bind_y=False))
+    ).properties(height=260))

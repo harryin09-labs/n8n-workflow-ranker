@@ -54,11 +54,12 @@ if st.session_state.get('hsl_initialized_db') != db_identity or not os.path.isfi
 
 
 # HSL workspace shell
+st.sidebar.image(str(Path(ROOT_DIR) / "assets/branding/hsl-logo.svg"), width=64)
 st.sidebar.title("HSL")
 st.sidebar.caption("Harpreet Singh Lab · Workflow intelligence")
 SECTIONS = ["Overview & Metrics","Daily-Life Automations","Leaderboards & Rankings","Hidden Gems","Workflow Explorer","Workflow Detail Audit","Recommendation Engine","Duplicate Intelligence"]
 section = st.sidebar.radio("Workspace", SECTIONS, key="hsl_section")
-st.sidebar.caption("Appearance: open the Streamlit menu → Settings → Theme. Native Light, Dark and system appearance are managed by Streamlit.")
+st.sidebar.caption("Appearance: open the top-right menu and choose System, Light or Dark.")
 st.sidebar.toggle("Compact layout (single column)", key="hsl_compact", help="Use on narrow screens or for larger text.")
 
 
@@ -69,7 +70,7 @@ def layout_columns(spec):
 
 st.sidebar.caption("Scores are static indicators, not execution guarantees.")
 st.title("n8n Workflow Ranker")
-st.caption("HSL · Discover, analyze, score and rank")
+st.caption("Harpreet Singh Lab · Discover, analyze, score and rank")
 
 # TAB 1: OVERVIEW & ANALYTICS
 if section == "Overview & Metrics":
@@ -123,7 +124,7 @@ if section == "Overview & Metrics":
         st.subheader("Overall score distribution")
         if summary["valid_scores"]:
             st.altair_chart(score_chart(scores), use_container_width=True, theme="streamlit")
-            st.caption("One-point bands: lower bound included, upper bound excluded except 10. Hover for counts; use chart zoom/pan. Double-click to reset.")
+            st.caption("One-point bands: lower bound included, upper bound excluded except 10. Hover for counts.")
         else:
             st.info("No valid overall scores in the 0–10 range.")
         if summary["valid_scores"] != summary["analyzed"]:
@@ -169,12 +170,14 @@ if section == "Daily-Life Automations":
     if daily_life_workflows:
         for idx, wf in enumerate(daily_life_workflows, dl_offset + 1):
             with st.container(border=True):
-                plain(f"#{idx} {wf['title']}")
-                st.metric("Daily practicality", f"{wf['daily_life_practicality_score']:.1f} / 10")
-                plain(wf['daily_life_practicality_label'])
-                plain(wf['problem_it_solves'] or 'Automates recurring task.')
-                plain(f"Overall: {wf['overall_score']:.2f}/10 ({wf['rating_label']}) | Frequency: {wf['daily_life_use_frequency']}")
-                plain(f"Complexity: {wf['complexity']} | Cost: {wf['cost_class']} | Confidence: {wf['confidence_score']:.0f}%")
+                title, score = layout_columns([4, 1])
+                title.text(f"#{idx} {wf['title']}")
+                title.text(f"{wf['daily_life_practicality_label']} · {wf['daily_life_use_frequency']} · {wf['complexity']}")
+                score.metric("Daily practicality", f"{wf['daily_life_practicality_score']:.1f}/10")
+                plain(f"Overall {wf['overall_score']:.2f}/10 · Estimated cost {wf['cost_class']} · Confidence {wf['confidence_score']:.0f}%")
+                with st.expander("Stored problem description"):
+                    plain(wf['problem_it_solves'] or 'Description unavailable')
+                    st.caption("Heuristic description; verify against source.")
                 source_link(wf['canonical_url'])
     else:
         st.info("No daily life workflows indexed yet.")
@@ -205,13 +208,15 @@ if section == "Hidden Gems":
     if gems:
         for idx, gem in enumerate(gems, start=1 + (gem_page-1)*25):
             with st.container(border=True):
-                plain(f"#{idx} {gem['title']}")
-                st.metric("Gem score", f"{gem['hidden_gem_score']:.1f}/10")
-                plain(gem['problem_it_solves'] or 'Description unavailable')
-                plain(f"Views: {gem['views']:,} | Overall: {gem['overall_score']:.2f}/10 ({gem['rating_label']})")
-                plain(f"Daily-life: {gem['daily_life_practicality_score']:.1f}/10 | Frequency: {gem['daily_life_use_frequency']}")
-                plain(f"Nodes: {gem['node_count']} | Cost: {gem['cost_class']} | Complexity: {gem['complexity']}")
-                plain(f"Creator: {gem['creator_name'] or 'Unknown'}")
+                title, score = layout_columns([4, 1])
+                title.text(f"#{idx} {gem['title']}")
+                title.text(f"{gem['views']:,} views · {gem['node_count']} nodes · {gem['complexity']}")
+                score.metric("Gem score", f"{gem['hidden_gem_score']:.1f}/10")
+                plain(f"Overall {gem['overall_score']:.2f}/10 · Daily-life {gem['daily_life_practicality_score']:.1f}/10 · Estimated cost {gem['cost_class']}")
+                with st.expander("Stored description and creator"):
+                    plain(gem['problem_it_solves'] or 'Description unavailable')
+                    plain(f"Creator: {gem['creator_name'] or 'Unknown'} · Frequency: {gem['daily_life_use_frequency']}")
+                    st.caption("Heuristic description; verify against source.")
                 source_link(gem['canonical_url'])
     else:
         st.info("No hidden gems found on this page.")
@@ -235,7 +240,20 @@ def render_page(loader, prefix, signature, size):
         st.rerun()
     if rows:
         st.caption(f"Showing {(page-1)*size+1:,}–{(page-1)*size+len(rows):,} of {total:,}")
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        frame = pd.DataFrame(rows)
+        preferred = {
+            "rank": ["Rank", "Ranking Score", "Title", "Complexity", "Cost", "ID"],
+            "explorer": ["Title", "Overall Score", "Daily-Life Score", "Complexity", "Cost", "ID"],
+            "duplicates": ["Similarity", "Type", "Template A", "Template B", "ID A", "ID B"],
+        }.get(prefix, list(frame.columns))
+        visible = [c for c in preferred if c in frame.columns]
+        st.dataframe(frame[visible], use_container_width=True, hide_index=True,
+                     column_config={"Title": st.column_config.TextColumn("Workflow", width="large"),
+                                    "Overall Score": st.column_config.NumberColumn(format="%.2f"),
+                                    "Ranking Score": st.column_config.NumberColumn(format="%.2f")})
+        with st.expander("All record fields"):
+            st.dataframe(frame, use_container_width=True, hide_index=True)
+        st.caption("Full fields remain available in the expander and exports.")
         a, b = layout_columns(2)
         a.download_button("Download page CSV", export_rows(rows, "csv"),
                           file_name=prefix+".csv", mime="text/csv", key=prefix+"_csv")

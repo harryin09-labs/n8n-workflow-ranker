@@ -27,3 +27,7 @@ Native Streamlit appearance remains the theme source of truth; no custom persist
 ### Manual visual acceptance
 
 Seed a fresh synthetic database using README Quick demo. Open the actual app in a browser at desktop (1440x900) and mobile (390x844) widths. Use the Streamlit settings menu to check available light/dark/system appearance; reload and verify native preference behavior. Toggle compact layout, navigate every workspace, test charts, search, pagination and downloads. Capture screenshots of overview, explorer and audit in both themes; ensure no real catalog data or credentials appear. Do not claim browser or persistent-theme verification from automated AppTest alone.
+
+## Phase 4H.1/H.2 — Browser-evidence corrections
+
+User screenshots showed line-like histogram marks and invisible categorical bars in both themes. Explicit orientation and zero endpoints now define filled bar geometry; scale-bound zoom is removed to keep count axes stable; hover tooltips retained. HSL logo, coral theme configuration, compact card summaries and focused default table columns with full-field expanders are added. Native System/Light/Dark is retained; persistence and actual browser rendering require retesting. No catalog edits or reanalysis. Stored problem descriptions are heuristic and require source review.

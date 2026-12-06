@@ -35,10 +35,13 @@ def test_catalog_snapshot_boundaries(tmp_path):
     for label, frame in distributions.items():
         spec = category_chart(frame, label).to_dict()
         assert "tooltip" in spec["encoding"]
-        assert "params" in spec
+        assert spec["mark"]["orient"] == "horizontal"
+        assert spec["encoding"]["x2"]["datum"] == 0
     spec = score_chart(scores).to_dict()
     assert spec["encoding"]["x"]["scale"]["domain"] == [0, 10]
     assert spec["encoding"]["x2"]["field"] == "upper"
+    assert spec["mark"]["orient"] == "vertical"
+    assert spec["encoding"]["y2"]["datum"] == 0
 
 
 def test_empty_catalog_overview(tmp_path, monkeypatch):
