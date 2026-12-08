@@ -8,8 +8,11 @@ The problem statement must:
 - Be 10-30 words recommended
 """
 
-from typing import Dict, Any, List
+import os
 import re
+from typing import Any, Dict, List
+
+from analysis.workflow_purpose import describe
 
 
 class ProblemSolver:
@@ -100,6 +103,13 @@ class ProblemSolver:
 
     @classmethod
     def generate(cls, workflow_data: Dict[str, Any]) -> str:
+        """Create a grounded, single-sentence summary for newly analyzed workflows."""
+        if os.getenv("HSL_LEGACY_PROBLEM_DESCRIPTIONS") == "1":
+            return cls._generate_legacy(workflow_data)
+        return describe(workflow_data.get("title"), workflow_data.get("description"))["description"]
+
+    @classmethod
+    def _generate_legacy(cls, workflow_data: Dict[str, Any]) -> str:
         """
         Generate the 'Problem It Solves' one-liner based on semantic intent and integrations.
         """
