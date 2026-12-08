@@ -10,14 +10,14 @@ Approved 5 December 2026. This is the reusable HSL repository presentation stand
 - [x] Phase 1D — Exact-commit branch and PR regression checks passed.
 - [x] Phase 1E — Third-party inventory, rights remediation proposal and private reporting policy prepared.
 - [x] Phase 1F — Synthetic fixtures and eight-record offline demo implemented; old catalog snapshot and GIF removed from proposed tree; 19 tests passed on both Python versions in branch and PR CI.
-- [x] Phase 1G — Foundation closure: 80/80 latest regression executions, offline AppTest passed, owner gates confirmed and PR #1 merged. Browser visual QA and replacement GIF remain showcase work.
+- [x] Phase 1G — Foundation closure: 80/80 latest regression executions, offline AppTest passed, owner gates confirmed and PR #1 merged. The original synthetic fixture path became the source for the final showcase.
 - [x] Phase 2 — Premium brand identity: PR #2 merged after owner visual review and 92/92 exact-head regression executions; social preview upload remains manual.
-- [x] Phase 3 — Product storytelling README: PR #3 merged after owner review and 104/104 final regression executions; screenshots and benchmarks remain later work.
-- [ ] Phase 4 — Dashboard UI/UX (4B shell in review): responsive navigation and cards, light/dark/system preferences, accessible contrast and keyboard controls, search, filters, pagination, safe rendering, charts, actionable empty states and performance.
-- [ ] Phase 5 — Product showcase: static landing page, sanitized sample data, before/after comparison, demo, screenshots, FAQ, interactive ROI calculator with editable assumptions; no secrets or unlicensed content.
-- [ ] Phase 6 — Evidence and quality: reproducible time/cost benchmarks, baseline versus assisted evaluation, methodology and environment, daily/weekly savings, uncertainty, CI, security, accessibility, links and responsive checks.
-- [ ] Phase 7 — Release and launch: verified versioned release, changelog, short product trailer, platform-specific launch captions and relevant hashtags, GitHub topics and social preview; no guaranteed virality.
-- [ ] Phase 8 — Final audit: reassess repository, dashboard, documentation, accessibility, benchmark evidence and shareability; aspirational score 98/100 using a documented rubric.
+- [x] Phase 3 — Product storytelling README: PR #3 merged after owner review and 104/104 final regression executions; V2.0 supplies synthetic screenshots. Measured benchmarks are optional future evidence work.
+- [x] Phase 4 — Dashboard and classification merged in PR #4. Includes the HSL dashboard, bounded views, exports, conservative purpose classification, derived integration taxonomy and Metadata Completeness.
+- [x] Phase 5 — Showcase prepared for review, with fictional data, authentic dashboard captures, interactive ranking and an illustrative ROI calculator.
+- [x] Phase 6 — Release-preparation verification completed for the showcase scope. Public benchmark claims remain outside scope until measured.
+- [x] Phase 7 — Proposed version notes, repository metadata, social captions, trailer script and publication checklist prepared.
+- [ ] Publication — Review and merge the showcase PR, approve Pages and metadata, verify the release candidate after merge, then separately approve the tag, release and posts. See [publication checklist](docs/LAUNCH_KIT.md#publication-checklist).
 
 ## Reusable HSL presentation standard
 

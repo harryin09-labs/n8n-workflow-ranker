@@ -30,11 +30,27 @@ Workflow discovery · Evidence-based ranking
 
 **Discover, audit and rank n8n workflow templates using evidence rather than popularity alone.** Built for developers, automation agencies, AI builders and teams choosing their next automation.
 
-[Try the offline demo](#quick-demo) · [See how it works](#how-it-works) · [Scoring methodology](docs/SCORING.md) · [Technical docs](#documentation)
+[Try the offline demo](#quick-demo) · [Preview the showcase](#v20-showcase) · [Scoring methodology](docs/SCORING.md) · [Technical docs](#documentation)
 
 | 12 scoring dimensions | 8 dashboard sections | 8 synthetic demo workflows |
 | :---: | :---: | :---: |
 | Weighted scores and evidence | Explore, compare and shortlist | No live catalog or LLM needed |
+
+## V2.0 showcase
+
+The [static showcase source](docs/showcase/index.html) includes an interactive synthetic explorer, evidence and taxonomy explanations, and an illustrative ROI calculator. To preview it offline, open docs/showcase/index.html in a browser from a local checkout. **Public GitHub Pages deployment is pending owner approval.**
+
+| Overview · Light | Workflow audit |
+| --- | --- |
+| ![Synthetic dashboard overview with eight discovered and analyzed workflows](docs/showcase/assets/overview-light.webp) | ![Synthetic workflow audit with Metadata Completeness and score summary](docs/showcase/assets/workflow-audit.webp) |
+
+[Leaderboards](docs/showcase/assets/leaderboards.webp) · [Workflow Explorer](docs/showcase/assets/explorer.webp) · [Recommendations](docs/showcase/assets/recommendations.webp) · [Dark overview](docs/showcase/assets/overview-dark.webp) · [Compact mobile](docs/showcase/assets/overview-mobile.webp) · [Silent dashboard tour](docs/showcase/assets/dashboard-tour.mp4)
+
+These are real dashboard captures generated from the project's original fictional fixtures. V2.0 adds a separate read-only integration taxonomy for recognized services, execution roles, capabilities and unknown node identities. Purpose rules distinguish scheduled execution, reminders and genuine appointment booking.
+
+**Metadata Completeness** measures the availability of workflow metadata. It does not represent a verified probability of correctness or successful workflow execution. The stored score and CSV/JSON field contracts are preserved. The derived taxonomy does not change the legacy integration inputs used for complexity, scoring and rankings. Existing catalog descriptions remain as recorded. No schema migration is required.
+
+See the [proposed v2.0.0 notes](docs/RELEASE_NOTES.md) and [publication checklist](docs/LAUNCH_KIT.md#publication-checklist).
 
 ## The problem and solution
 
@@ -88,7 +104,7 @@ DATABASE_PATH=data/hsl_demo.db ENABLE_AI_SCORING=false .venv/bin/python -m strea
 
 Open http://127.0.0.1:8501. For subsequent runs, choose a new database filename in both the seed command and DATABASE_PATH; existing files are refused. If using Python 3.12, substitute the corresponding interpreter. Demo IDs, creators, views and content are fictional; scores are calculated by the engine. Links use reserved example.invalid placeholders, not actual templates.
 
-Expected result: eight discovered and eight analyzed fictional workflows in the dashboard. The offline pipeline and Streamlit AppTest are regression-tested. The replacement dashboard recording and authentic screenshots are planned for the showcase; the architecture graphics are illustrations, not screenshots. See [installation and live operation](docs/INSTALLATION.md) for API, updates and configuration.
+Expected result: eight discovered and eight analyzed fictional workflows in the dashboard. The offline pipeline and Streamlit AppTest are regression-tested. See the [authentic synthetic dashboard captures](#v20-showcase). The separate architecture graphics illustrate the pipeline. See [installation and live operation](docs/INSTALLATION.md) for API, updates and configuration.
 
 ## How it works
 
@@ -193,7 +209,7 @@ Formula: weekly hours saved = workflows × (manual minutes − assisted minutes)
 | [Database schema](docs/DATABASE.md) | Fourteen tables and storage |
 | [API reference](docs/API.md) | Internal REST endpoints |
 | [Benchmark plan](docs/BENCHMARKS.md) | How to measure actual time and cost |
-| [Launch toolkit](docs/LAUNCH_KIT.md) | Draft captions and hashtags |
+| [Launch toolkit](docs/LAUNCH_KIT.md) | Draft captions, trailer and publication gates |
 | [Brand guidelines](docs/BRAND_GUIDELINES.md) | HSL design system |
 
 ## Contributing and trust
