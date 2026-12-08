@@ -30,4 +30,4 @@ Each criterion receives a raw score and weighted contribution. Base score is the
 | 4.00–4.99 | Below Average |
 | 0.00–3.99 | Poor |
 
-Confidence, value, hidden-gem and AI capability metrics are separate from the overall rating. Evidence is heuristic and may be incomplete; it is not an execution benchmark, safety guarantee or verified return on investment. Inspect the underlying records and test a chosen workflow yourself.
+Metadata Completeness, value, hidden-gem and AI capability metrics are separate from the overall rating. This metric measures the availability of workflow metadata. It does not represent a verified probability of correctness or successful workflow execution. The stored field is still called confidence_score. Evidence is heuristic and may be incomplete; it is not an execution benchmark, safety guarantee or verified return on investment. Inspect the underlying records and test a chosen workflow yourself.

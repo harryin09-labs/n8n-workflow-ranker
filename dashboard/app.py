@@ -19,8 +19,16 @@ from dashboard.bounded import audit_choices, audit_snapshot, duplicate_page
 from dashboard.analytics import catalog_snapshot, category_chart, score_chart
 from dashboard.explorer import RANKINGS, SORTS, explorer_page, leaderboard_page, export_rows
 from agents.recommendation import RecommendationEngine
+from extraction.integration_taxonomy import safe_identity, taxonomy, workflow_services
 
 from dashboard.audit import safe_catalog_url, evidence_chart, cautious_claim
+
+
+METADATA_COMPLETENESS_LABEL = "Metadata Completeness"
+METADATA_COMPLETENESS_HELP = (
+    "This metric measures the availability of workflow metadata. "
+    "It does not represent a verified probability of correctness or successful workflow execution."
+)
 
 
 def source_link(url):
@@ -174,7 +182,7 @@ if section == "Daily-Life Automations":
                 title.text(f"#{idx} {wf['title']}")
                 title.text(f"{wf['daily_life_practicality_label']} · {wf['daily_life_use_frequency']} · {wf['complexity']}")
                 score.metric("Daily practicality", f"{wf['daily_life_practicality_score']:.1f}/10")
-                plain(f"Overall {wf['overall_score']:.2f}/10 · Estimated cost {wf['cost_class']} · Confidence {wf['confidence_score']:.0f}%")
+                plain(f"Overall {wf['overall_score']:.2f}/10 · Estimated cost {wf['cost_class']} · {METADATA_COMPLETENESS_LABEL} {wf['confidence_score']:.0f}%")
                 with st.expander("Stored problem description"):
                     plain(wf['problem_it_solves'] or 'Description unavailable')
                     st.caption("Heuristic description; verify against source.")
@@ -252,7 +260,9 @@ def render_page(loader, prefix, signature, size):
                                     "Overall Score": st.column_config.NumberColumn(format="%.2f"),
                                     "Ranking Score": st.column_config.NumberColumn(format="%.2f")})
         with st.expander("All record fields"):
-            st.dataframe(frame, use_container_width=True, hide_index=True)
+            st.dataframe(frame, use_container_width=True, hide_index=True, column_config={
+                "Confidence": st.column_config.NumberColumn(METADATA_COMPLETENESS_LABEL, help=METADATA_COMPLETENESS_HELP),
+            })
         st.caption("Full fields remain available in the expander and exports.")
         a, b = layout_columns(2)
         a.download_button("Download page CSV", export_rows(rows, "csv"),
@@ -336,7 +346,7 @@ if section == "Workflow Detail Audit":
         m1.text(wf["rating_label"])
         m2.metric("Daily Practicality", f"{wf.get('daily_life_practicality_score') or 0.0:.1f} / 10")
         m2.text(wf.get("daily_life_use_frequency") or "Unknown frequency")
-        m3.metric("Confidence", f"{wf['confidence_score']:.0f}%")
+        m3.metric(METADATA_COMPLETENESS_LABEL, f"{wf['confidence_score']:.0f}%", help=METADATA_COMPLETENESS_HELP)
         m4.metric("Value Score", f"{wf['value_score']:.1f} / 10")
         m5.metric("Security Score", f"{wf['security_score']:.1f} / 10")
         m5.text(wf["security_risk_level"])
@@ -396,6 +406,24 @@ if section == "Workflow Detail Audit":
         # Architecture & Nodes
         st.write("#### 🧩 Workflow Topology & Integrations")
         plain(f"Integrations ({len(integrations)}): {', '.join([i['integration_name'] for i in integrations]) or 'None'}")
+        if nodes:
+            with st.expander("Integration taxonomy"):
+                node_types = sorted({safe_identity(n.get("node_type")) for n in nodes})
+                services = sorted(workflow_services(node_types))
+                plain(f"Identified external services ({len(services)}): {', '.join(services) or 'None identified'}")
+                st.caption("Derived from recorded node identities. Existing integration counts remain the inputs to scoring and rankings.")
+                taxonomy_rows = []
+                for node_type in node_types:
+                    entry = taxonomy(node_type)
+                    taxonomy_rows.append({
+                        "Node type": node_type,
+                        "Service": entry["service"] or "—",
+                        "Service identity": entry["axis_a"],
+                        "Execution role": entry["axis_b"],
+                        "Capability flags": ", ".join(entry["flags"]) or "—",
+                        "Classification confidence": entry["axis_d"],
+                    })
+                st.dataframe(pd.DataFrame(taxonomy_rows), hide_index=True)
         
         a, b, c = layout_columns(3)
         a.metric("Recorded nodes", len(nodes))
@@ -467,9 +495,9 @@ if section == "Recommendation Engine":
                     a, b, c = layout_columns(3)
                     a.metric("Overall", f"{r['overall_score']}/10")
                     b.metric("Daily practicality", f"{r['daily_life_practicality_score']}/10")
-                    c.metric("Confidence", f"{r['confidence']}%")
+                    c.metric(METADATA_COMPLETENESS_LABEL, f"{r['confidence']}%", help=METADATA_COMPLETENESS_HELP)
                     plain(f"Overall: {r['overall_score']}/10 ({r['rating_label']}) | Daily practicality: {r['daily_life_practicality_score']}/10 ({r['daily_life_use_frequency']})")
-                    plain(f"Confidence: {r['confidence']}% | Cost: {r['cost']} | Complexity: {r['complexity']}")
+                    plain(f"{METADATA_COMPLETENESS_LABEL}: {r['confidence']}% | Cost: {r['cost']} | Complexity: {r['complexity']}")
                     plain("Integrations: " + ', '.join(r['integrations']))
                     st.markdown("**Why recommended**")
                     plain(r['why_recommended'])
