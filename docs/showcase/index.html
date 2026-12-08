@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the HSL n8n Workflow Ranker through interactive fictional examples, authentic dashboard captures, and an illustrative review-time calculator.">
+  <title>HSL Workflow Ranker · V2.0 Showcase</title>
+  <link rel="icon" href="assets/hsl-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="showcase.css">
+  <script src="demo-data.js" defer></script>
+  <script src="showcase.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#main" aria-label="HSL Workflow Ranker"><img src="assets/hsl-logo.svg" alt="" width="36" height="36"><span>HSL <span class="brand-light">/ Workflow Ranker</span></span></a>
+      <nav aria-label="Showcase navigation"><a href="#demo">Try the demo</a><a href="#dashboard">Dashboard</a><a href="#roi">ROI calculator</a></nav>
+      <label class="theme">Appearance <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">HSL PRODUCT SHOWCASE</p>
+        <h1 id="hero-title">Find workflows worth a closer look.</h1>
+        <p class="intro">Compare n8n templates by practicality, setup effort, cost and static evidence. Build a shortlist you can review with confidence in what the scores actually measure.</p>
+        <div class="actions"><a class="button" href="#demo">Explore synthetic workflows</a><a class="text-link" href="#install">Run the offline demo <span aria-hidden="true">↗</span></a></div>
+        <p class="note">Synthetic showcase · Eight fictional workflows · No live catalog</p>
+      </div>
+      <figure class="hero-image">
+        <img src="assets/overview-light.webp" alt="The real HSL dashboard, seeded with eight fictional workflow examples" width="1440" height="1020" fetchpriority="high">
+        <figcaption>Actual dashboard capture from the offline synthetic demo.</figcaption>
+      </figure>
+    </section>
+    <section class="section alternate" id="demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <p class="eyebrow">INTERACTIVE DEMO</p>
+        <h2 id="demo-title">Rank and explore the sample.</h2>
+        <p class="section-intro">These fictional records and scores come from the offline demo pipeline. Use a filter or select a workflow to inspect its evidence.</p>
+        <noscript><p>Enable JavaScript to use the interactive demo and calculator. The screenshots and documentation are available below.</p></noscript>
+        <div class="explorer">
+          <div class="filters">
+            <label>Search title or service<input id="workflow-search" type="search" placeholder="Try Google Sheets" maxlength="120"></label>
+            <label>Complexity<select id="complexity"><option value="">Any complexity</option></select></label>
+            <label>Sort by<select id="rank-sort"><option value="overall_score">Overall score</option><option value="daily_life_practicality_score">Daily-life practicality</option><option value="confidence_score">Metadata Completeness</option></select></label>
+          </div>
+          <p id="results-status" class="result-status" role="status"></p>
+          <div class="demo-grid">
+            <div class="list-wrap"><ol id="workflow-list" class="workflow-list" aria-label="Ranked synthetic workflows"></ol></div>
+            <article id="workflow-detail" class="workflow-detail" aria-labelledby="detail-title"><h3 id="detail-title">Workflow details</h3><p>Select a workflow to view its evidence.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section" id="evidence" aria-labelledby="evidence-title">
+      <p class="eyebrow">PRODUCT FEATURES</p>
+      <h2 id="evidence-title">Know what each signal means.</h2>
+      <div class="features">
+        <article><h3>Rank with evidence</h3><p>Twelve weighted criteria contribute to the overall 0–10 score. The audit view exposes individual scores, evidence and penalties. Archived scores reflect static analysis.</p></article>
+        <article><h3>Review security findings</h3><p>Static findings help you decide what to inspect before using a template. Review credentials, nodes and access requirements in your own environment.</p></article>
+        <article><h3>Understand integrations</h3><p>The derived taxonomy separates external services, triggers, native steps, generic connectivity and AI roles. Unknown identities stay unknown. Legacy scoring inputs retain their existing semantics.</p></article>
+        <article><h3>Read Metadata Completeness</h3><p>This metric measures the availability of workflow metadata. It does not represent a verified probability of correctness or successful workflow execution.</p></article>
+      </div>
+      <div class="comparison">
+        <h3>What changed in V2.0</h3>
+        <dl>
+          <div><dt>Workflow review</dt><dd>Earlier views grouped broad reports together. Eight focused workspaces now provide paginated lists, scored evidence and page exports.</dd></div>
+          <div><dt>Purpose classification</dt><dd>Earlier purpose rules could mistake a scheduled trigger for an appointment. The newer rules separate timing, reminders and booking, and abstain when evidence conflicts.</dd></div>
+          <div><dt>Integration and metadata labels</dt><dd>A flat integration list and a general confidence label are now complemented by typed integration roles and a Metadata Completeness label.</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="section alternate" id="dashboard" aria-labelledby="dashboard-title">
+      <div class="wrap">
+        <p class="eyebrow">DASHBOARD GALLERY</p>
+        <h2 id="dashboard-title">See the real dashboard.</h2>
+        <p class="section-intro">Captured locally using fictional records. Open any image at its original size.</p>
+        <div class="gallery">
+          <figure><a href="assets/overview-light.webp"><img src="assets/overview-light.webp" alt="Overview metrics and charts in Light appearance" width="1440" height="1020" loading="lazy"></a><figcaption>Overview · Light</figcaption></figure>
+          <figure><a href="assets/overview-dark.webp"><img src="assets/overview-dark.webp" alt="Overview metrics and charts in Dark appearance" width="1440" height="1020" loading="lazy"></a><figcaption>Overview · Dark</figcaption></figure>
+          <figure><a href="assets/leaderboards.webp"><img src="assets/leaderboards.webp" alt="Curated leaderboards ranking fictional workflows" width="1440" height="1020" loading="lazy"></a><figcaption>Leaderboards</figcaption></figure>
+          <figure><a href="assets/explorer.webp"><img src="assets/explorer.webp" alt="Workflow Explorer filters and results" width="1440" height="1020" loading="lazy"></a><figcaption>Workflow Explorer</figcaption></figure>
+          <figure><a href="assets/workflow-audit.webp"><img src="assets/workflow-audit.webp" alt="Workflow Audit with overall score and Metadata Completeness" width="1440" height="1020" loading="lazy"></a><figcaption>Workflow Audit</figcaption></figure>
+          <figure><a href="assets/recommendations.webp"><img src="assets/recommendations.webp" alt="Recommendations for a fictional automation goal" width="1440" height="1020" loading="lazy"></a><figcaption>Recommendations</figcaption></figure>
+          <figure class="mobile-shot"><a href="assets/overview-mobile.webp"><img src="assets/overview-mobile.webp" alt="Single-column overview on a phone-sized viewport" width="780" height="1688" loading="lazy"></a><figcaption>Compact mobile layout</figcaption></figure>
+          <figure class="tour"><video controls playsinline preload="none" poster="assets/overview-light.webp" width="960" height="680" aria-label="Silent synthetic dashboard tour"><source src="assets/dashboard-tour.mp4" type="video/mp4"><a href="assets/dashboard-tour.mp4">Download dashboard tour</a></video><figcaption>Silent tour assembled from the actual dashboard captures. The gallery provides the same views.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section" id="roi" aria-labelledby="roi-title">
+      <p class="eyebrow">ILLUSTRATIVE ESTIMATE</p>
+      <h2 id="roi-title">What could review time be worth?</h2>
+      <p class="section-intro">Edit the assumptions to model a possible change in review time. These figures are illustrative, with no measured benchmark or guaranteed savings.</p>
+      <div class="roi-grid">
+        <form id="roi-form">
+          <label>Workflows reviewed per week<input id="workflows" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="50"></label>
+          <label>Manual review minutes per workflow<input id="manual" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="8"></label>
+          <label>Assisted review minutes per workflow<input id="assisted" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="1"></label>
+          <label>Hourly value of time (INR)<input id="hourly" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="500"></label>
+          <button type="reset" class="reset">Reset assumptions</button>
+        </form>
+        <div class="roi-results" aria-live="polite" aria-atomic="true">
+          <dl>
+            <div><dt>Weekly time saved</dt><dd><output for="workflows manual assisted" id="weekly">5 h 50 min</output></dd></div>
+            <div><dt>Monthly time value</dt><dd><output for="workflows manual assisted hourly" id="monthly">₹12,639</output></dd></div>
+            <div><dt>Time reduction</dt><dd><output for="workflows manual assisted" id="reduction">87.5%</output></dd></div>
+          </dl>
+          <p>Monthly value uses 52 ÷ 12 weeks and your hourly assumption. Savings floor at zero. Model setup and ongoing costs separately.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section alternate" id="install" aria-labelledby="install-title">
+      <div class="wrap split">
+        <div><p class="eyebrow">LOCAL DEMO</p><h2 id="install-title">Try it on your machine.</h2><p class="section-intro">After installing requirements with Python 3.11 or 3.12, seed a new fictional database and run Streamlit on loopback. AI scoring is disabled below.</p>
+          <div class="actions"><a class="button" href="https://github.com/harryin09-labs/n8n-workflow-ranker">View on GitHub</a><a class="text-link" href="https://github.com/harryin09-labs/n8n-workflow-ranker/blob/master/docs/INSTALLATION.md">Platform setup guide ↗</a></div>
+        </div>
+        <div class="code"><h3>Windows PowerShell</h3><pre><code>python -m demo.seed --database data/hsl_demo.db
+$env:DATABASE_PATH = "data/hsl_demo.db"
+$env:ENABLE_AI_SCORING = "false"
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false</code></pre><p>Use a fresh demo filename on subsequent runs.</p></div>
+      </div>
+    </section>
+    <section class="wrap section faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>Do I need an API key or n8n instance?</summary><p>The static showcase and seeded offline demo run without credentials or an n8n instance.</p></details>
+      <details><summary>Does the ranker execute workflows?</summary><p>The ranker uses metadata and graph structure for static analysis. Review workflow behavior and permissions before running any template in n8n.</p></details>
+      <details><summary>Why do some integrations say unknown?</summary><p>The taxonomy labels recognized node identities. An unfamiliar identity stays unknown until there is enough evidence to classify it.</p></details>
+      <details><summary>Does this measure real time savings?</summary><p>The calculator uses your assumptions. It estimates time value and excludes implementation cost unless you account for it separately.</p></details>
+      <details><summary>Which material is licensed under MIT?</summary><p>The MIT terms apply to HSL-owned software and materials as described in the repository license and notices. n8n and third-party materials retain their own terms.</p></details>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><p>Harpreet Singh Lab · Independent project</p><nav aria-label="Legal and project links"><a href="LICENSE.txt">MIT license</a><a href="third-party-notices.txt">Third-party notices</a><a href="https://github.com/harryin09-labs/n8n-workflow-ranker">Repository</a></nav></div></footer>
+</body>
+</html>
